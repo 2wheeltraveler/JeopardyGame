@@ -8,7 +8,7 @@ Live at **https://2wheeltraveler.github.io/JeopardyGame/**
 
 ### 1. Create the Firebase project
 1. Go to https://console.firebase.google.com and click **Create a project** (any name, such as `trivia-showdown`). Google Analytics can be turned off.
-2. In the left menu open **Build → Realtime Database** and click **Create Database**. Pick a US location and choose **Start in locked mode**.
+2. In the left menu open **Databases & Storage → Realtime Database** (or go straight to https://console.firebase.google.com/project/_/database/) and click **Create Database**. Pick a US location and choose **Start in locked mode**.
 3. Open the **Rules** tab, replace everything with the contents of [`database.rules.json`](database.rules.json), and click **Publish**.
 
 ### 2. Connect the game to it
