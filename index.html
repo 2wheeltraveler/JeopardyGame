@@ -145,7 +145,7 @@ header nav button.on{background:var(--gold);color:#16130a;border-color:var(--gol
       <div class="row" style="margin-top:10px">
         <label><input id="gRead" type="checkbox" style="min-height:0;width:22px;height:22px"> Read clues aloud on the game screen</label>
         <label><input id="gAuto" type="checkbox" style="min-height:0;width:22px;height:22px"> Open buzzers when the reading ends</label>
-        <label>Voice <select id="gVoice"><option value="browser">Automatic (best installed voice)</option></select></label>
+        <label>Voice (from the TV’s browser) <select id="gVoice"><option value="browser">Automatic (best installed voice)</option></select></label>
         <label>Speed <select id="gRate"><option value="0.9">Slower</option><option value="1">Normal</option><option value="1.1">Faster</option><option value="1.2">Fastest</option></select></label>
       </div>
     </div>
@@ -447,7 +447,7 @@ async function hostStart(){
  try{if(room){const o=room;room=null;await o.leave().catch(()=>{})}room=await R.join('g-c-'+code)}catch(e){room=null;pbMsg='Could not open the game room ('+(e&&(e.code||e.message))+').';drawPanel();return}
  for(const k in phones)delete phones[k];for(const k in lastN)delete lastN[k];blocked.clear();
  room.onPeers(onPeersHost,e=>{pbErr='room: '+(e&&e.code);drawPanel()});room.onConnection(c=>{hostConn=c;drawPanel()},()=>{});room.on('hi',onHi,()=>{});room.on('bz',onBz,()=>{});room.on('fx',onFx,()=>{});clearInterval(pollT);pollT=setInterval(()=>syncPeers(),1000);
- if(!keyRoom){const kp=normPin(window.__GPR);if(kp.length>=4){try{keyRoom=await R.join(keyRoomName(kp));keyRoom.onPeers(()=>{setClean();drawPanel();keyCast()},()=>{});keyRoom.on('cmd',m=>{if(!m.sameTab&&!kBlocked.has(m.peer))kExec(m.data)},()=>{});keyRoom.on('gget',m=>{if(!m.sameTab&&!kBlocked.has(m.peer))chunkSend(keyRoom,'gdat',{G,T:P.map(p=>p.name)})},()=>{});keyRoom.on('gput',m=>{if(!m.sameTab&&!kBlocked.has(m.peer))chunkRecv(m,applyGame)},()=>{})}catch(e){keyRoom=null}}}
+ if(!keyRoom){const kp=normPin(window.__GPR);if(kp.length>=4){try{keyRoom=await R.join(keyRoomName(kp));keyRoom.onPeers(()=>{setClean();drawPanel();keyCast()},()=>{});keyRoom.on('cmd',m=>{if(!m.sameTab&&!kBlocked.has(m.peer))kExec(m.data)},()=>{});keyRoom.on('gget',m=>{if(!m.sameTab&&!kBlocked.has(m.peer))chunkSend(keyRoom,'gdat',{G,T:P.map(p=>p.name),V:enVoices().slice(0,80).map(v=>[String(v.name).slice(0,80),String(v.lang).slice(0,12)])})},()=>{});keyRoom.on('gput',m=>{if(!m.sameTab&&!kBlocked.has(m.peer))chunkRecv(m,applyGame)},()=>{})}catch(e){keyRoom=null}}}
  clearInterval(hbT);hbT=setInterval(bcast,1000);ls('on','1');pbMsg='';bcast();drawPanel();
 }
 async function hostStop(){clearInterval(hbT);const o=room;room=null;if(o)await o.leave().catch(()=>{});for(const k in phones)delete phones[k];ls('on','0');drawPanel()}
@@ -546,7 +546,7 @@ async function keyStart(){
  kr.on('key',m=>{const d=m.data;if(!d||typeof d!=='object')return;if(Array.isArray(d.kick)&&window.__kMe&&d.kick.includes(window.__kMe))return kickedOut('The host removed this controller.');if(typeof d.ep==='string'&&d.ep&&d.ep!==window.__ep){if(window.__ep&&Date.now()-(window.__resetAt||0)>15000)return kickedOut('The game was reset.');window.__ep=d.ep;ls('kroom-ep',d.ep);acctMut(a=>{a.kep=d.ep})}keyLast=d;keyRender(d)},()=>{});
  kr.onConnection(c=>{keyConn=c;if(!keyLast)keyRender(null)},()=>{});
  kr.onPeers(ch=>{const me=ch.peers.find(p=>p.sameTab);if(me)window.__kMe=me.peer},()=>{});
- kr.on('gdat',m=>chunkRecv(m,o=>{if(!window.__wantSetup||!o||!o.G)return;window.__wantSetup=false;G=norm(o.G);P=(Array.isArray(o.T)?o.T:[]).map(n=>({name:String(n),key:'',score:0}));tab='r0';document.body.classList.add('csetup');window.scrollTo(0,0);renderSetup();$('#cSync').textContent=''}),()=>{});
+ kr.on('gdat',m=>chunkRecv(m,o=>{if(!window.__wantSetup||!o||!o.G)return;window.__wantSetup=false;window.__bV=Array.isArray(o.V)?o.V.filter(x=>Array.isArray(x)&&typeof x[0]==='string').map(x=>({name:x[0],lang:String(x[1]||'')})):null;G=norm(o.G);P=(Array.isArray(o.T)?o.T:[]).map(n=>({name:String(n),key:'',score:0}));tab='r0';document.body.classList.add('csetup');window.scrollTo(0,0);renderSetup();$('#cSync').textContent=''}),()=>{});
  const mm=q=>window.matchMedia&&matchMedia(q).matches;kr.presence({role:'ctl',dev:mm('(pointer: coarse)')?(mm('(max-width: 760px)')?'phone':'tablet'):'computer'}).catch(()=>{});
 }
 let acctT=0;
@@ -697,7 +697,7 @@ async function say(text){
 }
 function enVoices(){try{return (window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^en/i.test(v.lang))}catch(e){return []}}
 function pickVoice(){const L=enVoices();if(!L.length)return null;if(G.voice.startsWith('sys:')){const n=G.voice.slice(4),v=L.find(x=>x.name===n);if(v)return v}const us=L.filter(x=>/^en.US/i.test(x.lang));return L.find(x=>/^Allison\b.*(Enhanced|Premium)/i.test(x.name))||L.find(x=>/^Aaron\b.*(Enhanced|Premium)/i.test(x.name))||us.find(x=>/Premium/i.test(x.name))||L.find(x=>/Premium/i.test(x.name))||us.find(x=>/Enhanced/i.test(x.name))||L.find(x=>/^Aaron\b/i.test(x.name))||null}
-function fillVoices(){const sel=document.getElementById('gVoice');if(!sel)return;const L=enVoices(),seen=new Set();sel.innerHTML='<option value="browser">Automatic (best installed voice)</option>'+L.filter(v=>!seen.has(v.name)&&seen.add(v.name)).map(v=>`<option value="sys:${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');if(G.voice.startsWith('sys:')&&!L.some(v=>'sys:'+v.name===G.voice))sel.insertAdjacentHTML('beforeend',`<option value="${esc(G.voice)}">${esc(G.voice.slice(4))} (not on this device)</option>`);sel.value=G.voice}
+function fillVoices(){const sel=document.getElementById('gVoice');if(!sel)return;const L=window.__KEYMODE&&window.__bV?window.__bV:enVoices(),seen=new Set();sel.innerHTML='<option value="browser">Automatic (best installed voice)</option>'+L.filter(v=>!seen.has(v.name)&&seen.add(v.name)).map(v=>`<option value="sys:${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');if(G.voice.startsWith('sys:')&&!L.some(v=>'sys:'+v.name===G.voice))sel.insertAdjacentHTML('beforeend',`<option value="${esc(G.voice)}">${esc(G.voice.slice(4))} (not on the TV)</option>`);sel.value=G.voice}
 try{window.speechSynthesis&&speechSynthesis.addEventListener('voiceschanged',fillVoices)}catch(e){}
 function sayStop(){sayTok++;if(sayState==='reading')sayState='';ttsP.then(t=>{if(t&&t.active&&t.active())t.stop().catch(()=>{})});try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function readClue(){if(!cur||cur.final)return;const k=cur.k,Q=G.rounds[cur.r].cats[cur.c].clues[cur.i];say(Q.c).then(ok=>{if(ok&&G.autoOpen&&cur&&!cur.final&&cur.k===k&&cur.phase==='read')openBuzz()})}
