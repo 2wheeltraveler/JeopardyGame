@@ -219,8 +219,8 @@ body.th-clean .fp{border-radius:18px;border:2px solid #b07c34;background:radial-
       <h2>Game</h2>
       <div class="row">
         <label>Title <input id="gTitle" size="22"></label>
-        <label>Buzz-in window <input id="gT1" type="number" min="2" max="30" style="width:5em"> s</label>
-        <label>Answer time <input id="gT2" type="number" min="2" max="30" style="width:5em"> s</label>
+        <label>Buzz-in window <input id="gT1" type="number" min="2" max="60" style="width:5em"> s</label>
+        <label>Answer time <input id="gT2" type="number" min="2" max="60" style="width:5em"> s</label>
         <label><input id="gSnd" type="checkbox" style="min-height:0;width:22px;height:22px"> Sound effects</label>
         <label><input id="gDbl" type="checkbox" style="min-height:0;width:22px;height:22px"> Second round at double values</label>
         <label>Theme <select id="gTheme"><option value="classic">Classic blue</option><option value="steam">Steampunk Christmas</option><option value="clean">Steampunk Christmas, clean</option></select></label>
@@ -469,7 +469,7 @@ function keyCast(){if(!keyRoom||document.body.classList.contains('phone'))return
 function kExec(d){try{if(!d||typeof d!=='object')return;const q=x=>document.querySelector(x),click=x=>{const el=q(x);if(el&&!el.disabled)el.click()};
  switch(d.c){
   case 'cell':if(!cur)click(`.cell[data-c="${+d.col}"][data-i="${+d.i}"]`);break;
-  case 'act':if(['open','reveal','close','ok','no'].includes(d.a))click(`#ovIn [data-a="${d.a}"]`);break;
+  case 'act':if(d.a==='more'){addTime(10);break}if(['open','reveal','close','ok','no'].includes(d.a))click(`#ovIn [data-a="${d.a}"]`);break;
   case 'pick':click(`#ovIn [data-pick="${+d.t}"]`);break;
   case 'dd':if(cur&&!cur.final&&cur.phase==='wager'&&q('#ddf')){q('#ddp').value=String(+d.t);q('#ddp').dispatchEvent(new Event('change',{bubbles:true}));q('#ddw').value=String(Math.round(+d.w));q('#ddf').requestSubmit()}break;
   case 'f':if(['clue','judge','resp','end'].includes(d.f))click(`#ovIn [data-f="${d.f}"]`);break;
@@ -605,8 +605,8 @@ function keyRender(d){if(d&&d.th&&!document.body.classList.contains('csetup'))ap
    h+=`<p class="kw${who?' on':''}">${who?'Buzzed in: '+esc(who):({read:d.say==='reading'?'Reading the clue aloud…':d.say==='blocked'?'Can’t read aloud yet — click once anywhere on the game screen':'Reading the clue',open:'Buzzers open…',done:'Answer revealed'}[d.ph]||'')}</p>`;
    if(lk.length&&d.ph!=='done')h+=`<p class="st">Already wrong: ${lk.map(tn).join(', ')}</p>`;
    h+='<div class="kb">'+({read:`<button data-kc="act" data-a="open">Open buzzers</button><button class="ghost" data-kc="act" data-a="reveal">Reveal answer</button><button class="ghost" data-kc="act" data-a="close">Back to board</button>`,
-    open:`<button class="ghost" data-kc="act" data-a="reveal">No one — reveal answer</button>`,
-    buzzed:`<button class="bOk" data-kc="act" data-a="ok">Correct +$${v}</button><button class="bNo" data-kc="act" data-a="no">Incorrect −$${v}</button><button class="ghost" data-kc="act" data-a="reveal">Reveal, no score</button>`,
+    open:`<button class="ghost" data-kc="act" data-a="more">+10 seconds</button><button class="ghost" data-kc="act" data-a="reveal">No one — reveal answer</button>`,
+    buzzed:`<button class="bOk" data-kc="act" data-a="ok">Correct +$${v}</button><button class="bNo" data-kc="act" data-a="no">Incorrect −$${v}</button><button class="ghost" data-kc="act" data-a="more">+10 seconds</button><button class="ghost" data-kc="act" data-a="reveal">Reveal, no score</button>`,
     done:`<button data-kc="act" data-a="close">Back to board</button>`}[d.ph]||'')+'</div>';
    if(d.ph==='read'||d.ph==='open')h+=`<div class="kb kp"><span class="st">Give the buzz by hand:</span>${T.map((t,i)=>lk.includes(i)?'':`<button class="ghost" data-kc="pick" data-t="${i}">${tn(i)}</button>`).join('')}</div>`;
   }
@@ -793,7 +793,8 @@ function sayStop(){sayTok++;if(sayState==='reading')sayState='';ttsP.then(t=>{if
 function readClue(){if(!cur||cur.final)return;const k=cur.k,Q=G.rounds[cur.r].cats[cur.c].clues[cur.i];say(Q.c).then(ok=>{if(ok&&G.autoOpen&&cur&&!cur.final&&cur.k===k&&cur.phase==='read')openBuzz()})}
 
 /* ---------- timer ---------- */
-function runTimer(sec,end){clearInterval(tm);const bar=$('#ovBar i'),t0=performance.now(),ms=sec*1000;bar.style.width='100%';tm=setInterval(()=>{const left=ms-(performance.now()-t0);bar.style.width=Math.max(0,left/ms*100)+'%';if(left<=0){clearInterval(tm);end()}},50)}
+let tmT0=0,tmMs=0;function runTimer(sec,end){clearInterval(tm);const bar=$('#ovBar i');tmT0=performance.now();tmMs=sec*1000;bar.style.width='100%';tm=setInterval(()=>{const left=tmMs-(performance.now()-tmT0);bar.style.width=Math.max(0,Math.min(100,left/tmMs*100))+'%';if(left<=0){clearInterval(tm);end()}},50)}
+function addTime(sec){if(!tm||!cur||cur.final||!['open','buzzed'].includes(cur.phase))return;const left=tmMs-(performance.now()-tmT0);if(left<=0)return;tmT0=performance.now();tmMs=left+sec*1000;snd('early')}
 function stopTimer(){clearInterval(tm);$('#ovBar i').style.width='0'}
 
 /* ---------- clue flow ---------- */
@@ -820,6 +821,7 @@ function drawOv(){
   if(!ctlPeers().length&&ph!=='done')h+=`<div class="os pub hint">Open the host controller to run this clue</div>`;
   h+=`<div class="os">${stat}${cur.locked.size&&ph!=='done'?' Locked out: '+[...cur.locked].map(i=>esc(P[i].name)).join(', ')+'.':''}</div><div class="oct">`;
   if(ph==='read')h+=`<button data-a="open" data-primary>Open buzzers</button><button class="ghost" data-a="reveal">Reveal response</button><button class="ghost" data-a="close">Back to board</button>`;
+  if(ph==='open'||ph==='buzzed')h+=`<button class="ghost" data-a="more">+10 seconds</button>`;
   if(ph==='open')h+=`<button class="ghost" data-a="reveal" data-primary>No one — reveal response</button>`;
   if(ph==='buzzed')h+=`<button class="bOk" data-a="ok">Correct  +$${cur.val}</button><button class="bNo" data-a="no">Incorrect  −$${cur.val}</button><button class="ghost" data-a="reveal">Reveal, no score</button>`;
   if(ph==='done')h+=`<button data-a="close" data-primary>Back to board</button>`;
@@ -948,6 +950,7 @@ document.addEventListener('click',e=>{
  if(t.id==='goF')return startFinal();
  const a=t.dataset.a;
  if(a==='open')return openBuzz();
+ if(a==='more')return addTime(10);
  if(a==='reveal')return reveal();
  if(a==='close')return closeOv();
  if(a==='ok')return judge(true);
@@ -984,7 +987,7 @@ document.addEventListener('change',e=>{
  if(t.id==='gTheme'){G.theme=['steam','clean'].includes(t.value)?t.value:'classic';applyTheme(G.theme);save()}
  if(t.id==='gDDR'){G.ddRule=t.value==='score'?'score':'show';save()}
  if(t.id==='gDbl'){G.double=t.checked;save();renderSetup()}
- if(t.id==='gT1'||t.id==='gT2'){G[t.id==='gT1'?'t1':'t2']=Math.max(2,Math.min(30,+t.value||6));save()}
+ if(t.id==='gT1'||t.id==='gT2'){G[t.id==='gT1'?'t1':'t2']=Math.max(2,Math.min(60,+t.value||6));save()}
 });
 document.addEventListener('input',e=>{
  const t=e.target;
