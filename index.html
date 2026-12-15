@@ -82,6 +82,7 @@ body.th-steam .rnd{font-family:Cinzel,Georgia,serif;font-weight:900;color:rgba(2
 body.th-steam .rnd.on{color:#1d1206;background:linear-gradient(#f3cf7f,#c48b36 60%,#8a5a24);border-color:#b07c34;box-shadow:inset 0 1px 0 #fff0c2,0 0 16px rgba(240,194,95,.35)}
 body.th-steam .rsep{background:linear-gradient(90deg,transparent,#8a5a24,transparent)}
 #rbar button{min-height:40px;font-size:15px}
+.emptyR{grid-column:1/-1;grid-row:1/-1;display:grid;place-content:center;gap:12px;text-align:center;padding:24px;color:#fff;font:400 clamp(16px,min(2vw,3vh),28px)/1.4 system-ui,sans-serif;background:rgba(0,0,0,.55);border-radius:6px}.emptyR b{font-size:1.4em}.emptyR span{opacity:.8;max-width:40em}
 #board{max-width:calc(clamp(380px,62vh,780px) * 1.9);margin-inline:auto;display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));grid-template-rows:minmax(64px,1.15fr) repeat(5,minmax(52px,1fr));gap:clamp(3px,.5vw,7px);background:#000;padding:clamp(3px,.5vw,7px);border-radius:6px;height:clamp(380px,62vh,780px)}
 .cat,.cell{display:grid;place-items:center;text-align:center;background:var(--blue);border-radius:2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 -14px 30px rgba(0,0,30,.35)}
 .cat{color:#fff;padding:6px;font:700 clamp(11px,min(1.55vw,2.6vh),24px)/1.1 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.02em;text-shadow:2px 2px 0 #000;overflow-wrap:anywhere}
@@ -374,6 +375,10 @@ body.phone>header,body.phone>#play,body.phone>#scores,body.phone>#setup,body.pho
 .po li span{margin-left:auto;font:400 14px system-ui,sans-serif;color:#c9ccff}
 .po li.me{outline:2px solid var(--gold)}
 #phone .ghost{color:#fff}
+.pexit{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:5;min-height:32px;padding:0 12px;border-radius:999px;background:transparent;border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.55);font:500 12px/1 system-ui,sans-serif;letter-spacing:.04em;box-shadow:none}
+.pexit.armed{color:#fff;border-color:rgba(255,120,120,.7);background:rgba(120,20,20,.45)}
+body.th-steam .pexit{background:transparent!important;color:rgba(224,173,85,.6);border-color:rgba(176,124,52,.35);box-shadow:none}
+body.th-steam .pexit.armed{background:rgba(120,20,20,.5)!important;color:#fbe9c6;border-color:rgba(224,120,90,.7)}
 #cbar{display:none}
 body.phone.csetup>#setup{display:block!important}
 body.phone.csetup>#phone{display:none!important}
@@ -477,7 +482,7 @@ const keyRoomName=pin=>'k-'+cyrb(pin+'|key',3)+cyrb('key|'+pin,5);
 let kSoonT=0;const kSoon=()=>{clearTimeout(kSoonT);kSoonT=setTimeout(keyCast,40)};
 const sl=(x,n)=>String(x==null?'':x).slice(0,n);
 function keyCast(){if(!keyRoom||document.body.classList.contains('phone'))return;
- const r=S.round,d={th:G.theme,pb:!!pbOpen,ep:String(window.__ep||''),kick:[...kBlocked].slice(-10),code,round:r,nR:nR(),left:leftIn(r),ctl:S.control,teams:P.map(p=>[sl(p.name,24),+p.score||0])};
+ const r=S.round,d={th:G.theme,pb:!!pbOpen,ep:String(window.__ep||''),kick:[...kBlocked].slice(-10),code,round:r,nR:nR(),left:leftIn(r),emp:!totIn(r),ctl:S.control,teams:P.map(p=>[sl(p.name,24),+p.score||0])};
  if(cur&&!cur.final){const C=G.rounds[cur.r].cats[cur.c],Q=C.clues[cur.i];Object.assign(d,{ddMx:P.map((p,i)=>ddMax(i)),say:sayState,m:'clue',cat:sl(C.name,50),val:cur.val,dd:!!cur.dd,ph:cur.phase,clue:sl(Q.c,360),resp:sl(Q.r,180),who:cur.phase==='buzzed'&&cur.who>=0?sl((bz.ph==='won'&&bz.fn&&bz.fn!==P[cur.who].name?bz.fn+' · ':'')+P[cur.who].name,60):'',lk:[...cur.locked],ddWho:cur.who,ddErr:sl(cur.ddErr||'',120),ddMax:Math.max(vals(cur.r)[4],P[cur.who>=0?cur.who:0]?P[cur.who>=0?cur.who:0].score:0)})}
  else if(cur&&cur.final){Object.assign(d,{m:'final',ph:cur.phase,cat:sl(G.final.cat,50),clue:sl(G.final.clue,360),resp:sl(G.final.resp,180),showR:!!cur.showR,el:cur.el,fin:cur.el.map(t=>({t,cn:sl(capName(t),20),wl:!!cur.wl[t],w:cur.cap[t]&&cur.wl[t]?cur.w[t]||0:null,ans:cur.ans[t]!==undefined?sl(cur.ans[t],120):null,rev:!!cur.rev[t],res:cur.res[t]===undefined?null:!!cur.res[t],mw:cur.cap[t]?null:(cur.phase==='wager'?null:cur.w[t]||0)}))})}
  else{const R=G.rounds[r];Object.assign(d,{ddc:Object.keys(S.dd).filter(x=>x.startsWith(r+'-')).map(x=>x.split('-').slice(1).join('-')),m:'idle',cats:R.cats.map(c=>sl(c.name,22)),vals:vals(r),av:R.cats.map((c,ci)=>c.clues.map((q,i)=>q.c.trim()&&!S.used[`${r}-${ci}-${i}`]?1:0).join(''))})}
@@ -607,8 +612,8 @@ function keyRender(d){if(d&&d.th&&!document.body.classList.contains('csetup'))ap
  let h=`<p class="st">Players’ code: <b>${esc(String(d.code||'').toUpperCase())}</b></p>`;
  if(d.m==='idle'){
   const cats=Array.isArray(d.cats)?d.cats:[],av=Array.isArray(d.av)?d.av:[],vs=Array.isArray(d.vals)?d.vals:[];
-  h+=`<div class="kh"><p class="pm">${d.nR>1?(d.round?'Double round':'Round 1'):'Main round'} · ${+d.left||0} clues left</p><button class="ghost kpk" data-kc="peek">Show Daily Doubles</button></div><div class="kg" style="--n:${cats.length||6}">${cats.map(c=>`<div class="kgc">${esc(String(c||'—'))}</div>`).join('')}${[0,1,2,3,4].map(i=>cats.map((c,ci)=>{const ok=String(av[ci]||'')[i]==='1';const isdd=Array.isArray(d.ddc)&&d.ddc.includes(ci+'-'+i);return `<button class="kgv" data-kc="cell" data-c="${ci}" data-i="${i}" ${isdd?'data-dd="1"':''} ${ok?'':'disabled'}>${ok?'$'+(+vs[i]||0):''}</button>`}).join('')).join('')}</div>`;
-  h+=`<div class="kb">${d.nR>1?`<button class="ghost" data-kc="go" data-r="${d.round?0:1}">${d.round?'Back to round 1':'Double round'}</button>`:''}<button ${d.left?'class="ghost"':''} data-kc="final">${d.left?'Skip to Final':'Start the Final round'}</button><button class="ghost" data-kc="undo">Undo</button><button class="ghost" data-kc="reset">Reset game</button></div><div class="kb"><button class="ghost" data-kc="pb">${d.pb?'Hide phone buzzers on TV':'Show phone buzzers on TV'}</button><button class="ghost" data-kc="setup">Setup</button><button class="ghost" data-kc="lock">Lock game screen</button></div>`;
+  h+=`<div class="kh"><p class="pm">${d.nR>1?(d.round?'Double round':'Round 1'):'Main round'} · ${d.emp?'no clues written':(+d.left||0)+' clues left'}</p><button class="ghost kpk" data-kc="peek">Show Daily Doubles</button></div><div class="kg" style="--n:${cats.length||6}">${cats.map(c=>`<div class="kgc">${esc(String(c||'—'))}</div>`).join('')}${[0,1,2,3,4].map(i=>cats.map((c,ci)=>{const ok=String(av[ci]||'')[i]==='1';const isdd=Array.isArray(d.ddc)&&d.ddc.includes(ci+'-'+i);return `<button class="kgv" data-kc="cell" data-c="${ci}" data-i="${i}" ${isdd?'data-dd="1"':''} ${ok?'':'disabled'}>${ok?'$'+(+vs[i]||0):''}</button>`}).join('')).join('')}</div>`;
+  h+=`<div class="kb">${d.nR>1?`<button class="ghost" data-kc="go" data-r="${d.round?0:1}">${d.round?'Back to round 1':'Double round'}</button>`:''}${d.emp?`<p class="kerr" style="flex-basis:100%">No clues are written for this round. Add them in Setup${d.round?', go back to round 1':''}, or skip to the Final.</p>`:''}<button ${d.left?'class="ghost"':''} data-kc="final">${d.left?'Skip to Final':'Start the Final round'}</button><button class="ghost" data-kc="undo">Undo</button><button class="ghost" data-kc="reset">Reset game</button></div><div class="kb"><button class="ghost" data-kc="pb">${d.pb?'Hide phone buzzers on TV':'Show phone buzzers on TV'}</button><button class="ghost" data-kc="setup">Setup</button><button class="ghost" data-kc="lock">Lock game screen</button></div>`;
   keyWho='';
  }else if(d.m==='clue'){
   const who=String(d.who||'');if(who&&who!==keyWho){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}keyWho=who;
@@ -668,7 +673,7 @@ function renderPhone(){
  if(!(PH.team>=0&&PH.team<st.teams.length)){b.innerHTML=`<p class="pm">Hi ${esc(PH.name)} — pick your team</p>${PH.msg?`<p class="st">${esc(PH.msg)}</p>`:''}<div class="tb">${st.teams.map((t,i)=>{const n=+st.cnt[i]||0,full=n>=PER;return `<button data-team="${i}" ${full?'disabled':''}>${esc(t)} · ${n}/${PER}${full?' full':''}</button>`}).join('')}</div>`;return}
  if(st.fin)return finalPhone();
  PF.key='';
- if(!$('#bigB')){b.innerHTML=`<p class="st" id="pWho"></p><p class="pc" id="pCat"></p><button id="bigB" type="button"></button><p class="pm" id="pMsg"></p><ol class="po" id="pOrd"></ol><div class="row" style="display:flex;gap:8px;justify-content:center"><button class="ghost" id="pTeam" style="min-height:40px;font-size:14px">Change team</button><button class="ghost" id="pRepin" style="min-height:40px;font-size:14px">Leave game</button></div>`;const bb=$('#bigB');bb.addEventListener('pointerdown',press);bb.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();press(e)}})}
+ if(!$('#bigB')){b.innerHTML=`<p class="st" id="pWho"></p><p class="pc" id="pCat"></p><button id="bigB" type="button"></button><p class="pm" id="pMsg"></p><ol class="po" id="pOrd"></ol><button type="button" class="pexit" id="pExit">Leave</button>`;const bb=$('#bigB');bb.addEventListener('pointerdown',press);bb.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();press(e)}})}
  updatePhone();
 }
 function updatePhone(){
@@ -768,6 +773,8 @@ function renderBoard(){kSoon();if(!window.__KEYMODE)applyTheme(G.theme);
  b.style.setProperty('--n',R.cats.length);
  let h=R.cats.map(c=>`<div class="cat" role="columnheader">${esc(c.name||'—')}</div>`).join('');
  for(let i=0;i<5;i++)h+=R.cats.map((c,ci)=>{const k=`${r}-${ci}-${i}`,u=S.used[k]||!c.clues[i].c.trim();return `<button class="cell" data-c="${ci}" data-i="${i}" ${u?'disabled':''} aria-label="${esc(c.name)} for ${v[i]}">${u?'':'$'+v[i]}</button>`}).join('');
+ const rn=nR()>1?(r?'Double round':'Round 1'):'Main round';
+ if(!totIn(r))h=`<div class="emptyR"><b>No clues written for the ${rn} yet</b><span>Open Setup and add clues for this round (or generate them), ${r?'go back to round 1':'or turn off the Double round'}, or skip to the Final.</span></div>`;
  b.innerHTML=h;
  const left=R.cats.reduce((n,c,ci)=>n+c.clues.filter((q,i)=>q.c.trim()&&!S.used[`${r}-${ci}-${i}`]).length,0);
  const fin=!!(cur&&cur.final),rl=[...(nR()>1?['Round 1','Double round']:['Main round']).map((n,i)=>[n,!fin&&i===r]),['Final round',fin]];
@@ -851,6 +858,7 @@ function openBuzz(steal){sayStop();cur.phase='open';bzOpen([...cur.locked]);draw
 function buzz(i,name,t){if(!cur||(cur.phase!=='open'&&cur.phase!=='read')||cur.locked.has(i))return;stopTimer();sayStop();cur.who=i;cur.phase='buzzed';bzWon(i,name,t);snd('buzz');flash(i);drawOv();runTimer(G.t2,()=>snd('out'))}
 function reveal(){stopTimer();sayStop();cur.phase='done';bzClosed();S.used[cur.k]=1;save();drawOv()}
 function judge(ok){hist();const p=P[cur.who];if(ok){p.score+=cur.val;S.control=cur.who;snd('right');reveal()}else{p.score-=cur.val;snd('wrong');cur.locked.add(cur.who);if(cur.dd||cur.locked.size>=P.length)reveal();else openBuzz(true)}renderScores();save()}
+function totIn(r){return G.rounds[r].cats.reduce((n,c)=>n+c.clues.filter(q=>q.c.trim()).length,0)}
 function leftIn(r){return G.rounds[r].cats.reduce((n,c,ci)=>n+c.clues.filter((q,i)=>q.c.trim()&&!S.used[`${r}-${ci}-${i}`]).length,0)}
 function closeOv(){const wasClue=cur&&!cur.final&&S.used[cur.k];stopTimer();sayStop();sayNote(false);$('#ov').hidden=true;cur=null;bzClosed();
  if(wasClue&&!leftIn(S.round)){if(S.round<nR()-1){S.round++;snd('dd')}else{renderBoard();renderScores();save();setTimeout(startFinal,700);return}}
@@ -959,6 +967,7 @@ document.addEventListener('click',e=>{
  if(t.id==='pTeam')return phoneTeam(-1);
  if(t.id==='pLeave')return phoneLeave('');
  if(t.id==='kLock'){acctMut(a=>{delete a.kroom});try{localStorage.removeItem(KEY+'-kroom')}catch(x){}setTimeout(()=>{try{location.reload()}catch(x){}},700);return}
+ if(t.id==='pExit'){if(!t.dataset.armed){t.dataset.armed=1;t.textContent='Tap again to leave';t.classList.add('armed');clearTimeout(window.__pxT);window.__pxT=setTimeout(()=>{const x=$('#pExit');if(x){delete x.dataset.armed;x.textContent='Leave';x.classList.remove('armed')}},3000);return}const r=window.__acctRef;window.__acct={};Promise.resolve(r&&r.delete&&r.delete()).catch(()=>{}).finally(()=>{try{location.reload()}catch(x){}});return}
  if(t.id==='pRepin'){const r=window.__acctRef;window.__acct={};Promise.resolve(r&&r.delete&&r.delete()).catch(()=>{}).finally(()=>{try{location.reload()}catch(x){}});return}
  if(t.id==='bFs'){try{const d=document,el=d.documentElement,fe=d.fullscreenElement||d.webkitFullscreenElement;const pr=fe?(d.exitFullscreen?d.exitFullscreen():d.webkitExitFullscreen&&d.webkitExitFullscreen()):(el.requestFullscreen?el.requestFullscreen():el.webkitRequestFullscreen&&el.webkitRequestFullscreen());if(pr&&pr.catch)pr.catch(()=>{})}catch(x){}return}
  if(t.classList.contains('cell'))return openClue(+t.dataset.c,+t.dataset.i);
