@@ -15,6 +15,7 @@
     }
   } catch (e) { fdb = null; }
   window.__fbReady = !!fdb;
+  window.__fbKick = function () { if (!fdb) return; try { fdb.goOffline(); setTimeout(function () { try { fdb.goOnline(); } catch (e) {} }, 250); } catch (e) {} };
 
   var LS = 'trivia-showdown-v1-';
   var me = 'p' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);

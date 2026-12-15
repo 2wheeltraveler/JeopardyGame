@@ -733,15 +733,16 @@ function updatePhone(){
   else{cls='s-other';txt='Beaten';msg=`${st.fn} (${st.teams[st.first]||'?'}) was first.`}}
  else if(st.ph==='open'){if(locked){cls='s-lock';txt='Locked';msg='Your team already tried this one.'}else if(now<PH.earlyUntil){cls='s-lock';txt='Too early';msg='Wait for the buzzers to open.'}else{cls='s-open';txt='Buzz!';msg='Buzzers are open!'}}
  else{if(now<PH.earlyUntil){cls='s-lock';txt='Too early';msg='Wait for the buzzers to open.'}else{cls='s-wait';txt='Wait';msg=st.cat?'Listen to the clue…':'Waiting for the next clue.'}}
+ if(PH.stale){cls='s-wait';txt='Wait';msg='Reconnecting to the game…'}
  bb.className=cls;bb.textContent=txt;$('#pMsg').textContent=msg;
- $('#pWho').textContent=`${PH.name} · ${st.teams[me]||''}${phConn?'':' · reconnecting…'}`;
+ $('#pWho').textContent=`${PH.name} · ${st.teams[me]||''}${phConn&&!PH.stale?'':' · reconnecting…'}`;
  $('#pCat').textContent=st.cat;
  const ord=st.ph==='won'?st.order:[];
  $('#pOrd').innerHTML=ord.map((o,i)=>`<li${o.peer&&o.peer===PH.myPeer?' class="me"':''}>${esc(o.name)}<span>${esc(st.teams[o.team]||'')}${i?' · +'+(o.ms/1000).toFixed(2)+' s':''}</span></li>`).join('');
  const firstNow=txt==='First!';if(firstNow&&!PH.wasFirst){try{navigator.vibrate&&navigator.vibrate([90,50,200])}catch(e){}}PH.wasFirst=firstNow;
 }
 function press(e){
- if(e&&e.preventDefault)e.preventDefault();const st=PH.st;if(!st||!room)return;const now=Date.now();if(now<PH.earlyUntil)return;
+ if(e&&e.preventDefault)e.preventDefault();const st=PH.st;if(!st||!room)return;const now=Date.now();if(PH.stale||now-(PH.lastSt||0)>2500){PH.stale=true;updatePhone();if(now-(PH.kickAt||0)>4000){PH.kickAt=now;if(window.__fbKick)window.__fbKick()}return}if(now<PH.earlyUntil)return;
  if(st.ph==='open'&&st.locked.includes(PH.team))return;
  if(st.ph==='closed'){PH.earlyUntil=now+250;setTimeout(updatePhone,270)}
  PH.n++;room.presence({n:PH.n,t:now,off:offEst()}).catch(()=>{});room.emit('bz',{n:PH.n,t:now,off:offEst(),name:PH.name,team:PH.team}).catch(()=>{});
@@ -753,6 +754,7 @@ function onSt(m){
  if(d.reset&&PH.joined){PH.joined=false;clearInterval(PH.hiT);ls('team-main',-1);$('#phBody').innerHTML='<p class="pm">New game!</p><p class="st">Enter the new code from the big screen.</p>';
   const go=()=>{try{location.reload()}catch(e){}};Promise.race([Promise.resolve(window.__acctP).then(()=>{const r=window.__acctRef;if(!r)return;const a=Object.assign({},window.__acct||{});delete a.room;delete a.team;window.__acct=a;return r.set(a)}),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}).finally(()=>setTimeout(go,400));return}
  if(Array.isArray(d.kick)&&PH.myPeer&&d.kick.includes(PH.myPeer))return kickedOut('The host removed this phone from the game.');
+if(PH.stale){PH.stale=false;PH.off=[]}PH.lastSt=Date.now();
  if(typeof d.hT==='number'){PH.off.push(d.hT-Date.now());if(PH.off.length>20)PH.off.shift()}
  const had=!!PH.st;
  PH.st={ph:['open','won','closed'].includes(d.ph)?d.ph:'closed',teams:d.teams.slice(0,12).map(t=>String(t)),cnt:Array.isArray(d.cnt)?d.cnt.map(Number):[],first:Number.isInteger(d.first)?d.first:-1,fn:String(d.fn||''),order:Array.isArray(d.order)?d.order.slice(0,8).map(o=>({peer:String(o&&o.peer||''),team:+(o&&o.team),name:String(o&&o.name||''),ms:+(o&&o.ms)||0})):[],locked:Array.isArray(d.locked)?d.locked.map(Number):[],cat:String(d.cat||'')};
@@ -800,7 +802,10 @@ async function phoneJoin(nm){
  try{room=await R.join(rn)}catch(e){PH.msg=e&&e.code==='not_permitted'?'Could not join the game.':'Could not join ('+(e&&(e.code||e.message))+'). Tap Join to try again.';return renderPhone()}
  const tm=ls('team-main'),at=window.__acct&&Number.isInteger(window.__acct.team)?window.__acct.team:-1;PH.team=tm===null?at:+tm;
  acctMut(a=>{Object.assign(a,{room:rn,name:n,team:PH.team});delete a.kroom});
- PH.joined=true;PH.msg='';PH.st=null;PH.off=[];
+ PH.joined=true;PH.msg='';PH.st=null;PH.off=[];PH.lastSt=Date.now();PH.stale=false;
+ const phDog=force=>{if(!PH.joined||!PH.st||!room)return;const age=Date.now()-PH.lastSt;if(age>3500&&!PH.stale){PH.stale=true;updatePhone()}if((age>5000||force&&age>2000)&&Date.now()-(PH.kickAt||0)>8000){PH.kickAt=Date.now();if(window.__fbKick)window.__fbKick()}};
+ clearInterval(PH.dogT);PH.dogT=setInterval(()=>phDog(false),1000);
+ if(!PH.visHook){PH.visHook=1;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')phDog(true)})}
  room.on('st',onSt,()=>{});
  room.onPeers(ch=>{const me=ch.peers.find(p=>p.sameTab);if(me)PH.myPeer=me.peer},()=>{});
  room.onConnection(c=>{phConn=c;if(!PH.st)renderPhone();else updatePhone()},()=>{});
