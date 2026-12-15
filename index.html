@@ -91,6 +91,10 @@ body.th-steam::before{content:"";position:fixed;inset:0;z-index:45;pointer-event
 @keyframes thSnow{from{background-position:0 0}to{background-position:60px 300px}}
 body.th-steam header{background:linear-gradient(#2a1a0e,#170e08);border-bottom:4px solid #8a5a24;box-shadow:inset 0 -2px 0 #e0ad55,0 6px 0 -1px #0a0603;position:relative}
 body.th-steam header::after{content:"";position:absolute;left:0;right:0;bottom:-16px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 24'%3E%3Cpath d='M30 12c-6-9-16-9-22-4 5 0 7 3 6 6 5-3 11-3 16-2z' fill='%23245a2c'/%3E%3Cpath d='M30 12c6-9 16-9 22-4-5 0-7 3-6 6-5-3-11-3-16-2z' fill='%231d4b25'/%3E%3Ccircle cx='27' cy='15' r='3.4' fill='%23c0242c'/%3E%3Ccircle cx='33' cy='15' r='3.4' fill='%23a51d24'/%3E%3Ccircle cx='30' cy='10.5' r='3.4' fill='%23d22e35'/%3E%3C/svg%3E") 0 0/60px 22px repeat-x;pointer-events:none;z-index:2}
+body.th-steam header nav button{min-height:34px;padding:0 12px;font:600 13px/1 Cinzel,Georgia,serif;letter-spacing:.05em;color:#b8925a;background:rgba(20,13,8,.35);border:1px solid rgba(176,124,52,.45);border-radius:5px;opacity:.6;transition:opacity .2s,color .2s,border-color .2s}
+body.th-steam header nav button:hover,body.th-steam header nav button:focus-visible,body.th-steam header nav button.on{opacity:1;color:#f0c25f;border-color:#b07c34}
+body.th-steam header nav .fsb{border-color:transparent;background:transparent}
+body.th-steam header nav .fsb svg{width:22px;height:22px}
 body.th-steam header h1{font-family:Cinzel,Georgia,serif;font-weight:900;color:#f3e2bd;letter-spacing:.04em;text-shadow:0 2px 0 #000}
 body.th-steam header h1 span{color:#e0ad55;background:linear-gradient(#ffe7a8,#d39a3f 55%,#8a5a24);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 body.th-steam #play,body.th-steam #scores{background:transparent}
