@@ -236,6 +236,21 @@ body.th-clean .fp{border-radius:18px;border:2px solid #b07c34;background:radial-
 .ai .row input{flex:1 1 280px}
 .st{font-size:14px;color:var(--mute)}
 #js{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace!important}
+body.th-steam #setup{background:transparent;color:#efe3c8}
+body.th-steam #setup h2{font-family:Cinzel,Georgia,serif;color:#f0c25f;letter-spacing:.04em}
+body.th-steam #setup p.n,body.th-steam .st,body.th-steam .pph,body.th-steam .eq b{color:#b9a57f}
+body.th-steam .pph b{color:#efe3c8}
+body.th-steam .box{background:linear-gradient(rgba(22,16,11,.88),rgba(14,10,7,.9)) padding-box,url(rust.svg) 0 0/240px 240px border-box;border:3px solid transparent;border-radius:10px;box-shadow:0 0 0 1px #140c06,0 14px 34px rgba(0,0,0,.5)}
+body.th-steam #setup input,body.th-steam #setup textarea,body.th-steam #setup select{background:rgba(8,6,4,.7);color:#efe3c8;border:1px solid rgba(176,124,52,.4)}
+body.th-steam #setup input:focus,body.th-steam #setup textarea:focus,body.th-steam #setup select:focus{outline:2px solid rgba(240,194,95,.6);outline-offset:1px}
+body.th-steam #setup .ghost{color:#e6c27f;border-color:rgba(176,124,52,.55);background:transparent}
+body.th-steam .tabs button{background:transparent!important;color:#e6c27f!important;border:1px solid rgba(176,124,52,.55)!important;box-shadow:none!important}
+body.th-steam .tabs button.on{background:linear-gradient(#f3cf7f,#c48b36 60%,#8a5a24)!important;color:#1d1206!important;border-color:#b07c34!important}
+body.th-steam .ecat{background:radial-gradient(ellipse at 50% 20%,#173d2d,#0b2018 80%) padding-box,url(rust.svg) 0 0/240px 240px border-box;border:3px solid transparent;box-shadow:0 0 0 1px #140c06}
+body.th-steam .ecat .ecn{background:linear-gradient(#7d1a1c,#4a0d10)!important;border-color:rgba(240,194,95,.35)!important;color:#f6e7c8!important;font-family:Cinzel,Georgia,serif;letter-spacing:.05em}
+body.th-steam #setup .eq input,body.th-steam #setup .eq textarea{background:rgba(5,14,10,.65)}
+body.th-steam #setup input[type=checkbox]{accent-color:#c48b36}
+body.th-steam .ai{background:rgba(14,10,7,.75);border:1px solid rgba(176,124,52,.45)}
 </style>
 <section id="setup" hidden>
   <div id="cbar"><button id="cBack">Back to controller</button><span id="cSync" class="st2"></span></div>
@@ -248,7 +263,7 @@ body.th-clean .fp{border-radius:18px;border:2px solid #b07c34;background:radial-
         <label>Answer time <input id="gT2" type="number" min="2" max="60" style="width:5em"> s</label>
         <label><input id="gSnd" type="checkbox" style="min-height:0;width:22px;height:22px"> Sound effects</label>
         <label><input id="gDbl" type="checkbox" style="min-height:0;width:22px;height:22px"> Second round at double values</label>
-        <small id="gDblN" style="display:block;opacity:.7;margin:-4px 0 6px 32px"></small>
+        <small id="gDblN" style="flex-basis:100%;order:1;opacity:.7;margin:-4px 0 0;text-align:right"></small>
         <label>Theme <select id="gTheme"><option value="classic">Classic blue</option><option value="steam">Steampunk Christmas</option><option value="clean">Steampunk Christmas, clean</option></select></label>
         <label>Daily Double max bet <select id="gDDR"><option value="show">TV show rules: their score or the top board value</option><option value="score">Only what the team has</option></select></label>
       </div>
@@ -441,7 +456,7 @@ const BASE=[200,400,600,800,1000];
 const KEY='trivia-showdown-v1';
 const SAMPLE=window.__S;
 
-function norm(g){g=g&&typeof g==='object'?g:{};g.rounds=Array.isArray(g.rounds)?g.rounds:[];for(let r=0;r<2;r++){const R=g.rounds[r]=g.rounds[r]||{cats:[]};R.cats=(Array.isArray(R.cats)?R.cats:[]).slice(0,6);while(R.cats.length<6)R.cats.push({name:'',clues:[]});R.cats.forEach(c=>{c.name=String(c.name||'');c.clues=(Array.isArray(c.clues)?c.clues:[]).slice(0,5).map(q=>({c:String(q&&q.c||''),r:String(q&&q.r||'')}));while(c.clues.length<5)c.clues.push({c:'',r:''})})}g.final=Object.assign({cat:'',clue:'',resp:''},g.final||{});g.title=String(g.title||'Trivia showdown');g.t1=+g.t1||6;g.t2=+g.t2||15;if(!g.tv2){g.t2=15;g.tv2=1}g.sound=g.sound!==false;g.double=!!g.double;g.readAloud=g.readAloud!==false;g.autoOpen=g.autoOpen!==false;g.voice=typeof g.voice==='string'&&/^sys:.{1,100}$/.test(g.voice)?g.voice:'browser';g.ddRule=g.ddRule==='score'?'score':'show';g.theme=['steam','clean'].includes(g.theme)?g.theme:'classic';g.rate=[0.9,1,1.1,1.2].includes(+g.rate)?+g.rate:1;return g}
+function norm(g){g=g&&typeof g==='object'?g:{};g.rounds=Array.isArray(g.rounds)?g.rounds:[];for(let r=0;r<2;r++){const R=g.rounds[r]=g.rounds[r]||{cats:[]};R.cats=(Array.isArray(R.cats)?R.cats:[]).slice(0,6);while(R.cats.length<6)R.cats.push({name:'',clues:[]});R.cats.forEach(c=>{c.name=String(c.name||'');c.clues=(Array.isArray(c.clues)?c.clues:[]).slice(0,5).map(q=>({c:String(q&&q.c||''),r:String(q&&q.r||'')}));while(c.clues.length<5)c.clues.push({c:'',r:''})})}g.final=Object.assign({cat:'',clue:'',resp:''},g.final||{});g.title=String(g.title||'Trivia showdown');g.t1=+g.t1||15;g.t2=+g.t2||15;if(!g.v15){if(g.t1===6)g.t1=15;g.v15=1};if(!g.tv2){g.t2=15;g.tv2=1}g.sound=g.sound!==false;g.double=!!g.double;g.readAloud=g.readAloud!==false;g.autoOpen=g.autoOpen!==false;g.voice=typeof g.voice==='string'&&/^sys:.{1,100}$/.test(g.voice)?g.voice:'browser';g.ddRule=g.ddRule==='score'?'score':'show';g.theme=['steam','clean'].includes(g.theme)?g.theme:'classic';g.rate=[0.9,1,1.1,1.2].includes(+g.rate)?+g.rate:1;return g}
 const fresh=()=>({round:0,used:{},dd:{},control:-1});
 let G,P,S,H=[],cur=null,tm=0,view='play',tab='r0',capture=-1,sampleFn=null;
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.G&&Array.isArray(d.P)&&d.S){G=d.G;P=d.P;S=d.S}}catch(e){}
@@ -1023,7 +1038,7 @@ document.addEventListener('change',e=>{
  if(t.id==='gTheme'){G.theme=['steam','clean'].includes(t.value)?t.value:'classic';applyTheme(G.theme);save()}
  if(t.id==='gDDR'){G.ddRule=t.value==='score'?'score':'show';save()}
  if(t.id==='gDbl'){G.double=t.checked&&(!r2Need()||G.double);save();renderSetup()}
- if(t.id==='gT1'||t.id==='gT2'){G[t.id==='gT1'?'t1':'t2']=Math.max(2,Math.min(60,+t.value||6));save()}
+ if(t.id==='gT1'||t.id==='gT2'){G[t.id==='gT1'?'t1':'t2']=Math.max(2,Math.min(60,+t.value||15));save()}
 });
 document.addEventListener('input',e=>{
  const t=e.target;
