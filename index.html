@@ -247,6 +247,7 @@ body.th-clean .fp{border-radius:18px;border:2px solid #b07c34;background:radial-
         <label>Answer time <input id="gT2" type="number" min="2" max="60" style="width:5em"> s</label>
         <label><input id="gSnd" type="checkbox" style="min-height:0;width:22px;height:22px"> Sound effects</label>
         <label><input id="gDbl" type="checkbox" style="min-height:0;width:22px;height:22px"> Second round at double values</label>
+        <small id="gDblN" style="display:block;opacity:.7;margin:-4px 0 6px 32px"></small>
         <label>Theme <select id="gTheme"><option value="classic">Classic blue</option><option value="steam">Steampunk Christmas</option><option value="clean">Steampunk Christmas, clean</option></select></label>
         <label>Daily Double max bet <select id="gDDR"><option value="show">TV show rules: their score or the top board value</option><option value="score">Only what the team has</option></select></label>
       </div>
@@ -775,6 +776,7 @@ async function phoneLeave(msg){const o=room;room=null;PH.joined=false;phConn=fal
 function renderTitle(){const t=G.title.trim().split(' ');const last=t.length>1?t.pop():'';$('#ttl').innerHTML=esc(t.join(' '))+(last?' <span>'+esc(last)+'</span>':'');document.title=G.title}
 function applyTheme(th){try{localStorage.setItem('trivia-showdown-v1-th',th)}catch(e){}document.body.classList.toggle('th-steam',th==='steam'||th==='clean');document.body.classList.toggle('th-clean',th==='clean')}
 function renderBoard(){kSoon();if(!window.__KEYMODE)applyTheme(G.theme);
+ if(G.double&&!totIn(1))G.double=false;
  if(S.round>=nR())S.round=0;
  const r=S.round,R=G.rounds[r],v=vals(r),b=$('#board');
  b.style.setProperty('--n',R.cats.length);
@@ -903,11 +905,12 @@ function drawFinal(){
 }
 
 /* ---------- setup ---------- */
+function r2Need(){const R=G.rounds[1];let n=0;R.cats.forEach(c=>{if(!c.name.trim())n++;c.clues.forEach(q=>{if(!q.c.trim()||!q.r.trim())n++})});return n}
+function updDbl(){const n=r2Need(),b=$('#gDbl'),m=$('#gDblN');if(!b)return;if(G.double&&!totIn(1)){G.double=false;if(S.round>0)S.round=0;save()}b.checked=G.double;b.disabled=!!n&&!G.double;if(m)m.textContent=n&&!G.double?`Fill in the whole Double round tab first (${n} item${n>1?'s':''} left: category names, clues and answers).`:n?`The Double round still has ${n} blank item${n>1?'s':''}.`:''}
 function renderSetup(){
- $('#gTitle').value=G.title;$('#gT1').value=G.t1;$('#gT2').value=G.t2;$('#gSnd').checked=G.sound;$('#gDbl').checked=G.double;$('#gDDR').value=G.ddRule;$('#gTheme').value=G.theme;$('#gRead').checked=G.readAloud;$('#gAuto').checked=G.autoOpen;fillVoices();$('#gRate').value=String(G.rate);
+ $('#gTitle').value=G.title;$('#gT1').value=G.t1;$('#gT2').value=G.t2;$('#gSnd').checked=G.sound;updDbl();$('#gDDR').value=G.ddRule;$('#gTheme').value=G.theme;$('#gRead').checked=G.readAloud;$('#gAuto').checked=G.autoOpen;fillVoices();$('#gRate').value=String(G.rate);
  $('#plist').innerHTML=P.map((p,i)=>`<div class="prow"><input data-pn="${i}" value="${esc(p.name)}" aria-label="Team ${i+1} name"><button class="ghost" data-rm="${i}" ${P.length<2?'disabled':''}>Remove</button><div class="pph" data-pt="${i}"></div></div>`).join('');updPhones();
- if(tab==='r1'&&!G.double)tab='r0';
- $('#tabs').innerHTML=[['r0',G.double?'Round 1':'Main round'],...(G.double?[['r1','Double round']]:[]),['final','Final round']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('');
+ $('#tabs').innerHTML=[['r0',G.double?'Round 1':'Main round'],['r1','Double round'],['final','Final round']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('');
  const ai=sampleFn?`<div class="ai">${tab==='final'?`<div class="row"><input id="aiT" placeholder="Topic for the Final clue (optional), e.g. world history"><button id="aiGo">Write Final with Claude</button></div>`:`<div class="row"><input id="aiT" placeholder="Up to 6 topics, e.g. 90s music, Texas, cybersecurity, NFL, cooking, space"><select id="aiL"><option>Mixed friends, not family friendly, mix of trivia skills</option><option>Mixed office crowd</option><option>Family-friendly, all ages</option><option>Hardcore trivia fans</option></select><button id="aiGo">Write this round with Claude</button></div>`}<span class="st" id="aiSt">Claude writes the clues into the fields below; check them before game time.</span></div>`:'';
  if(tab==='final'){const F=G.final;$('#edit').innerHTML=ai+`<div class="ecat" style="max-width:720px"><input class="ecn" data-ff="cat" value="${esc(F.cat)}" placeholder="Final category"><div class="eq"><b>Clue</b><textarea data-ff="clue" rows="3">${esc(F.clue)}</textarea></div><div class="eq"><b>Correct response</b><input data-ff="resp" value="${esc(F.resp)}"></div></div>`;return}
  const r=+tab[1],R=G.rounds[r];
@@ -1018,7 +1021,7 @@ document.addEventListener('change',e=>{
  if(t.id==='kddp'){kDdTip();kDdSay('');return}
  if(t.id==='gTheme'){G.theme=['steam','clean'].includes(t.value)?t.value:'classic';applyTheme(G.theme);save()}
  if(t.id==='gDDR'){G.ddRule=t.value==='score'?'score':'show';save()}
- if(t.id==='gDbl'){G.double=t.checked;save();renderSetup()}
+ if(t.id==='gDbl'){G.double=t.checked&&(!r2Need()||G.double);save();renderSetup()}
  if(t.id==='gT1'||t.id==='gT2'){G[t.id==='gT1'?'t1':'t2']=Math.max(2,Math.min(60,+t.value||6));save()}
 });
 document.addEventListener('input',e=>{
@@ -1030,7 +1033,7 @@ document.addEventListener('input',e=>{
  else if(t.dataset.ff)G.final[t.dataset.ff]=t.value;
  else if(t.dataset.e){const[r,ci,i,f]=t.dataset.e.split(','),C=G.rounds[+r].cats[+ci];if(+i<0)C.name=t.value;else C.clues[+i][f]=t.value}
  else return;
- G.sample=false;save();
+ G.sample=false;save();if(t.dataset.e)updDbl();
 });
 window.addEventListener('keydown',e=>{
  const tag=(e.target.tagName||'').toLowerCase();
