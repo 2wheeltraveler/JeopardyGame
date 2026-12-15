@@ -127,7 +127,7 @@ body.th-steam .om{font-family:Cinzel,Georgia,serif;color:#e0ad55}
 body.th-steam .oc{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;text-transform:none;color:#fbf0d6;text-shadow:0 3px 0 #000,0 0 24px rgba(0,0,0,.6)}
 body.th-steam .dd{font-family:Cinzel,Georgia,serif;font-weight:900;background:linear-gradient(#fff1c2,#e0ad55 50%,#8a5a24);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 5px 0 #000)}
 body.th-steam .fp{background:rgba(20,13,8,.6);border:2px solid #8a5a24}
-body.th-steam button:not(.ghost):not(.cell):not(.cat):not(.bOk):not(.bNo):not(.fsb):not(.kgv){background:linear-gradient(#f3cf7f,#c48b36 60%,#8a5a24);color:#1d1206;box-shadow:inset 0 1px 0 #fff0c2,0 2px 0 #3a240f}
+body.th-steam button:not(.ghost):not(.cell):not(.cat):not(.bOk):not(.bNo):not(.fsb):not(.kgv):not(.pexit){background:linear-gradient(#f3cf7f,#c48b36 60%,#8a5a24);color:#1d1206;box-shadow:inset 0 1px 0 #fff0c2,0 2px 0 #3a240f}
 body.th-steam #phone{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23c8964a' stroke-width='4' opacity='.045'%3E%3Ccircle cx='50' cy='50' r='26'/%3E%3Ccircle cx='50' cy='50' r='9'/%3E%3Cpath d='M50 12v12M50 76v12M12 50h12M76 50h12M23 23l8 8M69 69l8 8M23 77l8-8M69 31l8-8'/%3E%3C/g%3E%3C/svg%3E") 0 0/160px 160px,radial-gradient(ellipse at 50% 0,#3a2414,#140d08 70%) #140d08;color:#f3e2bd}
 body.th-steam #phone .pm,body.th-steam #phone .pc{font-family:Cinzel,Georgia,serif}
 body.th-steam #bigB{border:10px solid #b07c34;box-shadow:inset 0 0 0 4px #1a1007,0 12px 0 #3a240f,0 0 0 4px #e0ad55}
@@ -171,6 +171,13 @@ body.th-clean .cat{border:0;background:linear-gradient(#7a1c1c,#4a0e10);box-shad
 body.th-clean .cell{border:0;background:radial-gradient(ellipse at 50% 30%,#1d4a36,#0d261b 75%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),inset 0 1px 0 rgba(200,255,220,.06);color:#e9b862;font:700 clamp(18px,min(3vw,4.9vh),54px)/1 Cinzel,Georgia,serif;text-shadow:none;transition:background .15s}
 body.th-clean .cell:not(:disabled):hover{filter:none;transform:none;background:radial-gradient(ellipse at 50% 30%,#26603f,#113223 75%)}
 body.th-clean .cell:disabled{border:0;background:radial-gradient(ellipse at 50% 30%,#1d4a36,#0d261b 75%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.55)}
+body.th-clean #bigB{border:14px solid transparent;box-shadow:inset 0 0 0 3px rgba(10,6,3,.75),inset 0 0 24px rgba(0,0,0,.35),0 0 0 1px #140c06,0 0 0 4px rgba(176,124,52,.28),0 10px 0 #2a1a0b,0 14px 30px rgba(0,0,0,.6)}
+body.th-clean #bigB:active{box-shadow:inset 0 0 0 3px rgba(10,6,3,.75),0 0 0 1px #140c06,0 0 0 4px rgba(176,124,52,.28),0 3px 0 #2a1a0b}
+body.th-clean #bigB.s-wait{background:radial-gradient(circle at 40% 35%,#3e4d44,#1b2620) padding-box,url(rust.svg) 0 0/240px 240px border-box}
+body.th-clean #bigB.s-open{background:radial-gradient(circle at 40% 35%,#58c26f,#1f6b33) padding-box,url(rust.svg) 0 0/240px 240px border-box}
+body.th-clean #bigB.s-lock{background:radial-gradient(circle at 40% 35%,#9a2a2a,#4a0e10) padding-box,url(rust.svg) 0 0/240px 240px border-box}
+body.th-clean #bigB.s-me{background:radial-gradient(circle at 40% 35%,#f6d27a,#b8862f) padding-box,url(rust.svg) 0 0/240px 240px border-box}
+body.th-clean #bigB.s-other{background:radial-gradient(circle at 40% 35%,#d0533e,#7a1f14) padding-box,url(rust.svg) 0 0/240px 240px border-box}
 body.th-clean .pod{background:radial-gradient(ellipse at 50% 30%,#1d4a36,#0d261b 75%) padding-box,url(rust.svg) 0 0/240px 240px border-box;border:3px solid transparent;border-radius:8px;box-shadow:0 0 0 1px #140c06;padding:8px 18px 10px}
 body.th-clean .pod.ctrl{border-color:transparent;box-shadow:0 0 0 1px #140c06,0 0 0 3px rgba(240,194,95,.55),0 0 18px rgba(240,194,95,.3)}
 body.th-clean .pod .pn{font:600 14px/1.2 Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#c9b48c}
@@ -377,7 +384,7 @@ body.phone>header,body.phone>#play,body.phone>#scores,body.phone>#setup,body.pho
 #phone .ghost{color:#fff}
 .pexit{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:5;min-height:32px;padding:0 12px;border-radius:999px;background:transparent;border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.55);font:500 12px/1 system-ui,sans-serif;letter-spacing:.04em;box-shadow:none}
 .pexit.armed{color:#fff;border-color:rgba(255,120,120,.7);background:rgba(120,20,20,.45)}
-body.th-steam .pexit{background:transparent!important;color:rgba(224,173,85,.6);border-color:rgba(176,124,52,.35);box-shadow:none}
+body.th-steam .pexit{background:rgba(20,12,6,.55)!important;color:#e6c27f;border-color:rgba(200,146,70,.55);box-shadow:none}
 body.th-steam .pexit.armed{background:rgba(120,20,20,.5)!important;color:#fbe9c6;border-color:rgba(224,120,90,.7)}
 #cbar{display:none}
 body.phone.csetup>#setup{display:block!important}
