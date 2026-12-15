@@ -423,6 +423,21 @@ body.th-steam .kg.peek .kgv[data-dd]{background:linear-gradient(#f3cf7f,#c48b36)
 #phone .kpk{min-height:36px;padding:0 12px;font-size:13px;opacity:.8}
 .kb{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(100%,560px)}
 .kb button{flex:1 1 140px}
+.kb .kreset{flex:0 1 auto;font-size:13px;opacity:.75}
+body.ctrl .kb{display:grid;grid-template-columns:1.35fr 1fr .8fr;gap:8px}
+body.ctrl .kb:has(button:nth-child(3)):not(:has(.kreset)){grid-template-columns:repeat(3,1fr)}
+body.ctrl .kb:not(:has(button:nth-child(2))){grid-template-columns:1fr}
+body.ctrl .kb:has(button:nth-child(2)):not(:has(button:nth-child(3))){grid-template-columns:1fr 1fr}
+body.ctrl .kb>*:not(button){grid-column:1/-1}
+body.ctrl .kb button{min-width:0;font-size:clamp(13px,3.6vw,17px);padding-inline:8px}
+body.ctrl .ksc{gap:10px;font-size:20px;width:min(100%,560px)}
+body.ctrl .ksc span{flex:1 1 120px;display:grid;gap:2px;padding:10px 14px;border-radius:10px;text-align:center}
+body.ctrl .ksc b{font-size:1.5em;line-height:1.1}
+body.th-steam.ctrl #phone button.ghost,body.th-steam.ctrl button.ghost{background:rgba(14,10,7,.6);color:#e6c27f;border:1px solid rgba(176,124,52,.6);box-shadow:inset 0 1px 0 rgba(255,220,160,.08)}
+body.th-steam.ctrl button.ghost:active{background:rgba(176,124,52,.25)}
+body.th-clean.ctrl .ksc span{background:radial-gradient(ellipse at 50% 30%,#1d4a36,#0d261b 75%) padding-box,url(rust.svg) 0 0/240px 240px border-box;border:3px solid transparent;box-shadow:0 0 0 1px #140c06;color:#c9b48c;font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em;font-size:15px}
+body.th-clean.ctrl .ksc span b{font:700 clamp(22px,6vw,32px)/1.1 Cinzel,Georgia,serif;color:#f0c25f;text-transform:none}
+body.th-clean.ctrl .ksc span.on{outline:0;box-shadow:0 0 0 1px #140c06,0 0 0 3px rgba(240,194,95,.55),0 0 18px rgba(240,194,95,.3)}
 .kp{align-items:center}.kp button{flex:0 1 auto;min-height:40px;font-size:15px}
 .kf{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:center}
 .kf label,.kt label{display:grid;gap:4px;text-align:left;font-size:14px;color:#c9ccff}
@@ -522,6 +537,7 @@ function kExec(d){try{if(!d||typeof d!=='object')return;const q=x=>document.quer
   case 'fj':click(`#ovIn [data-fj="${+d.t}"][data-ok="${d.ok?1:0}"]`);break;
   case 'fw':{const el=q(`#ovIn [data-fw="${+d.t}"]`);if(el){el.value=String(Math.round(+d.w)||0);el.dispatchEvent(new Event('input',{bubbles:true}))}}break;
   case 'final':if(!cur)startFinal();break;
+  case 'next':if(cur)break;if(S.round<nR()-1){S.round++;save();renderBoard();renderScores()}else startFinal();break;
   case 'go':if(!cur&&nR()>1){S.round=+d.r===1?1:0;save();renderBoard()}break;
   case 'undo':undo();break;
   case 'reset':resetAll();break;
@@ -637,7 +653,7 @@ function keyRender(d){if(d&&d.th&&!document.body.classList.contains('csetup'))ap
  if(d.m==='idle'){
   const cats=Array.isArray(d.cats)?d.cats:[],av=Array.isArray(d.av)?d.av:[],vs=Array.isArray(d.vals)?d.vals:[];
   h+=`<div class="kh"><p class="pm">${d.nR>1?(d.round?'Double round':'Round 1'):'Main round'} · ${d.emp?'no clues written':(+d.left||0)+' clues left'}</p><button class="ghost kpk" data-kc="peek">Show Daily Doubles</button></div><div class="kg" style="--n:${cats.length||6}">${cats.map(c=>`<div class="kgc">${esc(String(c||'—'))}</div>`).join('')}${[0,1,2,3,4].map(i=>cats.map((c,ci)=>{const ok=String(av[ci]||'')[i]==='1';const isdd=Array.isArray(d.ddc)&&d.ddc.includes(ci+'-'+i);return `<button class="kgv" data-kc="cell" data-c="${ci}" data-i="${i}" ${isdd?'data-dd="1"':''} ${ok?'':'disabled'}>${ok?'$'+(+vs[i]||0):''}</button>`}).join('')).join('')}</div>`;
-  h+=`<div class="kb">${d.nR>1?`<button class="ghost" data-kc="go" data-r="${d.round?0:1}">${d.round?'Back to round 1':'Double round'}</button>`:''}${d.emp?`<p class="kerr" style="flex-basis:100%">No clues are written for this round. Add them in Setup${d.round?', go back to round 1':''}, or skip to the Final.</p>`:''}<button ${d.left?'class="ghost"':''} data-kc="final">${d.left?'Skip to Final':'Start the Final round'}</button><button class="ghost" data-kc="undo">Undo</button><button class="ghost" data-kc="reset">Reset game</button></div><div class="kb"><button class="ghost" data-kc="pb">${d.pb?'Hide phone buzzers on TV':'Show phone buzzers on TV'}</button><button class="ghost" data-kc="setup">Setup</button><button class="ghost" data-kc="lock">Lock game screen</button></div>`;
+  h+=`${d.emp?`<p class="kerr" style="text-align:center">No clues are written for this round. Add them in Setup or skip to the next round.</p>`:''}<div class="kb"><button ${d.left?'class="ghost"':''} data-kc="next">${d.left?'Skip to next round':(d.round<d.nR-1?'Start the Double round':'Start the Final round')}</button><button class="ghost" data-kc="undo">Undo</button><button class="ghost kreset" data-kc="reset">Reset game</button></div><div class="kb"><button class="ghost" data-kc="pb">${d.pb?'Hide phone buzzers':'Show phone buzzers'}</button><button class="ghost" data-kc="setup">Setup</button><button class="ghost" data-kc="lock">Lock game screen</button></div>`;
   keyWho='';
  }else if(d.m==='clue'){
   const who=String(d.who||'');if(who&&who!==keyWho){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}keyWho=who;
@@ -665,7 +681,7 @@ function keyRender(d){if(d&&d.th&&!document.body.classList.contains('csetup'))ap
   else if(d.ph==='judge'){const ord=F.slice().sort((a,b)=>ts(a.t)-ts(b.t));h+=`<div class="kt">${ord.map(f=>{const w=f.cn?(+f.w||0):(+f.mw||0);return `<div><b>${tn(f.t)}</b> <span>wagered $${w}</span><br><span class="ka">${f.cn?esc(f.ans!=null&&f.ans.trim()?f.ans:'(no answer)'):'(answers out loud)'}</span><br>${!f.rev?`<button data-kc="frev" data-t="${f.t}">Reveal on screen</button>`:f.res==null?`<button class="bOk" data-kc="fj" data-t="${f.t}" data-ok="1">Correct</button><button class="bNo" data-kc="fj" data-t="${f.t}" data-ok="0">Wrong</button>`:`<span class="ok">${f.res?'+':'−'}$${w} → $${ts(f.t)}</span>`}</div>`}).join('')}</div><div class="kb">${d.showR?'':'<button class="ghost" data-kc="f" data-f="resp">Show correct response on screen</button>'}<button data-kc="f" data-f="end">Final standings</button></div>`}
   else h+=`<div class="kt">${T.map((t,i)=>i).sort((a,b)=>ts(b)-ts(a)).map(i=>`<div><b>${tn(i)}</b> <span>$${ts(i)}</span></div>`).join('')}</div><div class="kb"><button data-kc="act" data-a="close">Close</button></div>`;
  }
- if(d.m!=='final')h+=`<div class="ksc">${T.map((t,i)=>`<span${+d.ctl===i?' class="on"':''}>${tn(i)} <b>$${ts(i)}</b></span>`).join('')}</div>`;
+ if(d.m!=='final')h+=`<div class="ksc">${T.map((t,i)=>`<span${+d.ctl===i?' class="on"':''}>${tn(i)} <b>${ts(i)<0?'−$'+(-ts(i)):'$'+ts(i)}</b></span>`).join('')}</div>`;
  b.innerHTML=h+`<p class="st" id="kErr"></p>`+close;
  b.querySelectorAll('input,select').forEach(el=>{const k=el.id||('f'+el.dataset.kfw);if(keep[k]!==undefined)el.value=keep[k]});if(Date.now()<(window.__pkU||0)){const g=b.querySelector('.kg');if(g)g.classList.add('peek')}kDdTip();
  if(foc){const el=b.querySelector('#'+foc)||b.querySelector(`[data-kfw="${foc.slice(1)}"]`);if(el)try{el.focus()}catch(e){}}
