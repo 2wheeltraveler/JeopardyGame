@@ -139,6 +139,7 @@ header nav button.on{background:var(--gold);color:#16130a;border-color:var(--gol
         <label>Answer time <input id="gT2" type="number" min="2" max="30" style="width:5em"> s</label>
         <label><input id="gSnd" type="checkbox" style="min-height:0;width:22px;height:22px"> Sound effects</label>
         <label><input id="gDbl" type="checkbox" style="min-height:0;width:22px;height:22px"> Second round at double values</label>
+        <label>Daily Double max bet <select id="gDDR"><option value="show">TV show rules: their score or the top board value</option><option value="score">Only what the team has</option></select></label>
       </div>
       <div class="row" style="margin-top:10px">
         <label><input id="gRead" type="checkbox" style="min-height:0;width:22px;height:22px"> Read clues aloud on the game screen</label>
@@ -319,7 +320,7 @@ const BASE=[200,400,600,800,1000];
 const KEY='trivia-showdown-v1';
 const SAMPLE=window.__S;
 
-function norm(g){g=g&&typeof g==='object'?g:{};g.rounds=Array.isArray(g.rounds)?g.rounds:[];for(let r=0;r<2;r++){const R=g.rounds[r]=g.rounds[r]||{cats:[]};R.cats=(Array.isArray(R.cats)?R.cats:[]).slice(0,6);while(R.cats.length<6)R.cats.push({name:'',clues:[]});R.cats.forEach(c=>{c.name=String(c.name||'');c.clues=(Array.isArray(c.clues)?c.clues:[]).slice(0,5).map(q=>({c:String(q&&q.c||''),r:String(q&&q.r||'')}));while(c.clues.length<5)c.clues.push({c:'',r:''})})}g.final=Object.assign({cat:'',clue:'',resp:''},g.final||{});g.title=String(g.title||'Trivia showdown');g.t1=+g.t1||6;g.t2=+g.t2||15;if(!g.tv2){g.t2=15;g.tv2=1}g.sound=g.sound!==false;g.double=!!g.double;g.readAloud=g.readAloud!==false;g.autoOpen=g.autoOpen!==false;g.voice='browser';g.rate=[0.9,1,1.1,1.2].includes(+g.rate)?+g.rate:1;return g}
+function norm(g){g=g&&typeof g==='object'?g:{};g.rounds=Array.isArray(g.rounds)?g.rounds:[];for(let r=0;r<2;r++){const R=g.rounds[r]=g.rounds[r]||{cats:[]};R.cats=(Array.isArray(R.cats)?R.cats:[]).slice(0,6);while(R.cats.length<6)R.cats.push({name:'',clues:[]});R.cats.forEach(c=>{c.name=String(c.name||'');c.clues=(Array.isArray(c.clues)?c.clues:[]).slice(0,5).map(q=>({c:String(q&&q.c||''),r:String(q&&q.r||'')}));while(c.clues.length<5)c.clues.push({c:'',r:''})})}g.final=Object.assign({cat:'',clue:'',resp:''},g.final||{});g.title=String(g.title||'Trivia showdown');g.t1=+g.t1||6;g.t2=+g.t2||15;if(!g.tv2){g.t2=15;g.tv2=1}g.sound=g.sound!==false;g.double=!!g.double;g.readAloud=g.readAloud!==false;g.autoOpen=g.autoOpen!==false;g.voice='browser';g.ddRule=g.ddRule==='score'?'score':'show';g.rate=[0.9,1,1.1,1.2].includes(+g.rate)?+g.rate:1;return g}
 const fresh=()=>({round:0,used:{},dd:{},control:-1});
 let G,P,S,H=[],cur=null,tm=0,view='play',tab='r0',capture=-1,sampleFn=null;
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.G&&Array.isArray(d.P)&&d.S){G=d.G;P=d.P;S=d.S}}catch(e){}
@@ -370,7 +371,7 @@ let kSoonT=0;const kSoon=()=>{clearTimeout(kSoonT);kSoonT=setTimeout(keyCast,40)
 const sl=(x,n)=>String(x==null?'':x).slice(0,n);
 function keyCast(){if(!keyRoom||document.body.classList.contains('phone'))return;
  const r=S.round,d={pb:!!pbOpen,ep:String(window.__ep||''),kick:[...kBlocked].slice(-10),code,round:r,nR:nR(),left:leftIn(r),ctl:S.control,teams:P.map(p=>[sl(p.name,24),+p.score||0])};
- if(cur&&!cur.final){const C=G.rounds[cur.r].cats[cur.c],Q=C.clues[cur.i];Object.assign(d,{say:sayState,m:'clue',cat:sl(C.name,50),val:cur.val,dd:!!cur.dd,ph:cur.phase,clue:sl(Q.c,360),resp:sl(Q.r,180),who:cur.phase==='buzzed'&&cur.who>=0?sl((bz.ph==='won'&&bz.fn&&bz.fn!==P[cur.who].name?bz.fn+' · ':'')+P[cur.who].name,60):'',lk:[...cur.locked],ddWho:cur.who,ddMax:Math.max(vals(cur.r)[4],P[cur.who>=0?cur.who:0]?P[cur.who>=0?cur.who:0].score:0)})}
+ if(cur&&!cur.final){const C=G.rounds[cur.r].cats[cur.c],Q=C.clues[cur.i];Object.assign(d,{ddMx:P.map((p,i)=>ddMax(i)),say:sayState,m:'clue',cat:sl(C.name,50),val:cur.val,dd:!!cur.dd,ph:cur.phase,clue:sl(Q.c,360),resp:sl(Q.r,180),who:cur.phase==='buzzed'&&cur.who>=0?sl((bz.ph==='won'&&bz.fn&&bz.fn!==P[cur.who].name?bz.fn+' · ':'')+P[cur.who].name,60):'',lk:[...cur.locked],ddWho:cur.who,ddMax:Math.max(vals(cur.r)[4],P[cur.who>=0?cur.who:0]?P[cur.who>=0?cur.who:0].score:0)})}
  else if(cur&&cur.final){Object.assign(d,{m:'final',ph:cur.phase,cat:sl(G.final.cat,50),clue:sl(G.final.clue,360),resp:sl(G.final.resp,180),showR:!!cur.showR,el:cur.el,fin:cur.el.map(t=>({t,cn:sl(capName(t),20),wl:!!cur.wl[t],w:cur.cap[t]&&cur.wl[t]?cur.w[t]||0:null,ans:cur.ans[t]!==undefined?sl(cur.ans[t],120):null,rev:!!cur.rev[t],res:cur.res[t]===undefined?null:!!cur.res[t],mw:cur.cap[t]?null:(cur.phase==='wager'?null:cur.w[t]||0)}))})}
  else{const R=G.rounds[r];Object.assign(d,{ddc:Object.keys(S.dd).filter(x=>x.startsWith(r+'-')).map(x=>x.split('-').slice(1).join('-')),m:'idle',cats:R.cats.map(c=>sl(c.name,22)),vals:vals(r),av:R.cats.map((c,ci)=>c.clues.map((q,i)=>q.c.trim()&&!S.used[`${r}-${ci}-${i}`]?1:0).join(''))})}
  keyRoom.emit('key',d).catch(()=>{})}
@@ -503,7 +504,7 @@ function keyRender(d){
   const who=String(d.who||'');if(who&&who!==keyWho){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}keyWho=who;
   const lk=Array.isArray(d.lk)?d.lk.map(Number):[],v=+d.val||0;
   h+=`<p class="pc">${esc(d.cat)} · $${v}${d.dd?' · Daily Double':''}</p>`;
-  if(d.ph==='wager'){h+=`<p class="pm">Daily Double</p><div class="kf"><label>Team<select id="kddp">${T.map((t,i)=>`<option value="${i}"${i===+d.ddWho?' selected':''}>${tn(i)} ($${ts(i)})</option>`).join('')}</select></label><label>Wager<input id="kddw" type="number" inputmode="numeric" min="0" step="100" placeholder="$"></label><button data-kc="ddgo">Show the clue</button></div><p class="st">Up to the larger of their score or the top value on the board.</p><div class="kb"><button class="ghost" data-kc="act" data-a="close">Back to board</button></div>`}
+  if(d.ph==='wager'){h+=`<p class="pm">Daily Double</p><div class="kf"><label>Team<select id="kddp">${T.map((t,i)=>`<option value="${i}"${i===+d.ddWho?' selected':''}>${tn(i)} ($${ts(i)})</option>`).join('')}</select></label><label>Wager<input id="kddw" type="number" inputmode="numeric" min="0" step="100" placeholder="$"></label><button data-kc="ddgo">Show the clue</button></div><p class="st" id="kddMax">${(()=>{const mx=(Array.isArray(d.ddMx)?d.ddMx:[])[+d.ddWho];return mx!=null?`${tn(+d.ddWho)} can bet $0 to $${+mx||0}.`:''})()}</p><div class="kb"><button class="ghost" data-kc="act" data-a="close">Back to board</button></div>`}
   else{
    h+=`<p class="kq">${esc(d.clue)}</p><p class="st">Correct response</p><p class="kr">${esc(d.resp||'(none entered)')}</p>`;
    h+=`<p class="kw${who?' on':''}">${who?'Buzzed in: '+esc(who):({read:d.say==='reading'?'Reading the clue aloud…':d.say==='blocked'?'Can’t read aloud yet — click once anywhere on the game screen':'Reading the clue',open:'Buzzers open…',done:'Answer revealed'}[d.ph]||'')}</p>`;
@@ -666,6 +667,7 @@ function renderScores(){kSoon();
 function renderAll(){renderTitle();renderBoard();renderScores();if(view==='setup')renderSetup();if(cur&&!cur.final)drawOv()}
 function flash(i){const el=document.querySelector(`.pod[data-p="${i}"]`);if(!el)return;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),600)}
 
+const ddMax=t=>Math.max(G.ddRule==='score'?0:vals(cur?cur.r:S.round)[4],P[t]?P[t].score:0);
 /* ---------- reading aloud ---------- */
 const ttsP=(window.claude&&window.claude.use)?Promise.resolve(window.claude.use('tts')).catch(()=>null):Promise.resolve(null);
 let sayState='',sayTok=0,gestured=false;
@@ -706,7 +708,7 @@ function drawOv(){
  const C=G.rounds[cur.r].cats[cur.c],Q=C.clues[cur.i],ph=cur.phase;
  let h=`<div class="om">${esc(C.name)} · $${cur.dd&&ph!=='wager'?cur.val+' wager':cur.val}</div>`;
  if(ph==='wager'){
-  const mx=Math.max(vals(cur.r)[4],P[cur.who]?.score||0);
+  const mx=ddMax(cur.who);
   h+=`<div class="dd">Daily Double</div><form class="ddf" id="ddf"><label>Player<select id="ddp">${P.map((p,i)=>`<option value="${i}"${i===cur.who?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label><label>Wager<input id="ddw" type="number" min="0" step="100" max="${mx}" required style="width:8em"></label><button>Show clue</button></form><div class="os" id="ddm">Wager up to $${mx} — the larger of the player's score or the top value on the board.</div><div class="oct"><button class="ghost" data-a="close">Back to board</button></div>`;
  }else{
   h+=`<div class="oc">${esc(Q.c)}</div>`;
@@ -767,7 +769,7 @@ function drawFinal(){
 
 /* ---------- setup ---------- */
 function renderSetup(){
- $('#gTitle').value=G.title;$('#gT1').value=G.t1;$('#gT2').value=G.t2;$('#gSnd').checked=G.sound;$('#gDbl').checked=G.double;$('#gRead').checked=G.readAloud;$('#gAuto').checked=G.autoOpen;$('#gVoice').value=G.voice;$('#gRate').value=String(G.rate);
+ $('#gTitle').value=G.title;$('#gT1').value=G.t1;$('#gT2').value=G.t2;$('#gSnd').checked=G.sound;$('#gDbl').checked=G.double;$('#gDDR').value=G.ddRule;$('#gRead').checked=G.readAloud;$('#gAuto').checked=G.autoOpen;$('#gVoice').value=G.voice;$('#gRate').value=String(G.rate);
  $('#plist').innerHTML=P.map((p,i)=>`<div class="prow"><input data-pn="${i}" value="${esc(p.name)}" aria-label="Team ${i+1} name"><button class="ghost" data-rm="${i}" ${P.length<2?'disabled':''}>Remove</button><div class="pph" data-pt="${i}"></div></div>`).join('');updPhones();
  if(tab==='r1'&&!G.double)tab='r0';
  $('#tabs').innerHTML=[['r0',G.double?'Round 1':'Main round'],...(G.double?[['r1','Double round']]:[]),['final','Final round']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('');
@@ -815,7 +817,7 @@ document.addEventListener('click',e=>{
   if(k==='lock')return twice(t,()=>kSend({c:'lock'}));
   if(k==='peek'){const g=$('.kg');if(g){g.classList.add('peek');clearTimeout(window.__pkT);window.__pkT=setTimeout(()=>{const x=$('.kg');if(x)x.classList.remove('peek')},3000)}return}
   if(k==='setup'){if(!kRoomRef)return;t.textContent='Loading…';t.disabled=true;window.__wantSetup=true;kRoomRef.emit('gget',{}).catch(()=>{});setTimeout(()=>{if(window.__wantSetup){window.__wantSetup=false;const m=$('#kErr');if(m)m.textContent='The game screen didn’t answer. Make sure it’s open.';t.textContent='Setup';t.disabled=false}},8000);return}
-  if(k==='ddgo'){const w=$('#kddw').value.trim();if(w===''){$('#kErr').textContent='Enter a wager first.';return}return kSend({c:'dd',t:+$('#kddp').value,w:Math.round(+w)})}
+  if(k==='ddgo'){const w=$('#kddw').value.trim(),tm=+$('#kddp').value,mx=+((keyLast&&Array.isArray(keyLast.ddMx)?keyLast.ddMx:[])[tm])||0,a=Math.round(+w);if(w===''||!(a>=0)){$('#kErr').textContent='Enter a wager first.';return}if(a>mx){$('#kErr').textContent=`That’s over the limit — this team can bet up to $${mx}.`;$('#kddw').value=String(mx);return}$('#kErr').textContent='';return kSend({c:'dd',t:tm,w:a})}
   const o={c:k};if(t.dataset.c!==undefined)o.col=+t.dataset.c;['i','t','r'].forEach(x=>{if(t.dataset[x]!==undefined)o[x]=+t.dataset[x]});if(t.dataset.a)o.a=t.dataset.a;if(t.dataset.f)o.f=t.dataset.f;if(t.dataset.ok!==undefined)o.ok=t.dataset.ok==='1';
   return kSend(o)}
  if(t.id==='bPlay')return showView('play');
@@ -865,10 +867,10 @@ document.addEventListener('click',e=>{
  if(t.id==='smp')return twice(t,()=>{G=norm(JSON.parse(JSON.stringify(SAMPLE)));S=fresh();placeDD(0);placeDD(1);H=[];save();renderTitle();renderSetup()});
  if(t.id==='newG'||t.id==='rstB')return twice(t,()=>{if(window.__KEYMODE){window.__resetAt=Date.now();kSend({c:'reset'})}else resetAll()});
 });
-document.addEventListener('submit',e=>{if(e.target.id==='pjf'){e.preventDefault();phoneJoin($('#pjn').value);return}if(e.target.id!=='ddf')return;e.preventDefault();const who=+$('#ddp').value,mx=Math.max(vals(cur.r)[4],P[who].score),w=Math.round(+$('#ddw').value);if(!(w>=0&&w<=mx)){$('#ddm').textContent=`Enter a wager from $0 to $${mx}.`;return}cur.who=who;cur.val=w;cur.phase='buzzed';drawOv();const Q=G.rounds[cur.r].cats[cur.c].clues[cur.i],k=cur.k;say(Q.c).finally(()=>{if(cur&&cur.k===k&&cur.phase==='buzzed')runTimer(G.t2,()=>snd('out'))})});
+document.addEventListener('submit',e=>{if(e.target.id==='pjf'){e.preventDefault();phoneJoin($('#pjn').value);return}if(e.target.id!=='ddf')return;e.preventDefault();const who=+$('#ddp').value,mx=ddMax(who),w=Math.round(+$('#ddw').value);if(!(w>=0&&w<=mx)){$('#ddm').textContent=`Enter a wager from $0 to $${mx}.`;return}cur.who=who;cur.val=w;cur.phase='buzzed';drawOv();const Q=G.rounds[cur.r].cats[cur.c].clues[cur.i],k=cur.k;say(Q.c).finally(()=>{if(cur&&cur.k===k&&cur.phase==='buzzed')runTimer(G.t2,()=>snd('out'))})});
 document.addEventListener('change',e=>{
  const t=e.target;
- if(t.id==='ddp'){cur.who=+t.value;const mx=Math.max(vals(cur.r)[4],P[cur.who].score);$('#ddw').max=mx;$('#ddm').textContent=`Wager up to $${mx} — the larger of the player's score or the top value on the board.`}
+ if(t.id==='ddp'){cur.who=+t.value;const mx=ddMax(cur.who);$('#ddw').max=mx;$('#ddm').textContent=`Wager up to $${mx} — the larger of the player's score or the top value on the board.`}
  if(t.classList.contains('ps')){hist();P[+t.dataset.p].score=Math.round(+t.value||0);save();renderScores()}
  if(t.id==='gSnd'){G.sound=t.checked;save()}
  if(t.id==='gRead'){G.readAloud=t.checked;save()}
@@ -876,12 +878,14 @@ document.addEventListener('change',e=>{
  if(t.id==='gVoice'){G.voice=t.value;save()}
  if(t.id==='gRate'){G.rate=+t.value;save()}
  if(t.id==='pbAuto'){autoR=t.checked;ls('auto',autoR?'1':'0')}
+ if(t.id==='kddp'){const mx=(keyLast&&Array.isArray(keyLast.ddMx)?keyLast.ddMx:[])[+t.value],el=$('#kddMax');if(el)el.textContent=`${t.options[t.selectedIndex].text.replace(/ \(\$.*$/,'')} can bet $0 to $${+mx||0}.`;const m=$('#kErr');if(m)m.textContent='';return}
+ if(t.id==='gDDR'){G.ddRule=t.value==='score'?'score':'show';save()}
  if(t.id==='gDbl'){G.double=t.checked;save();renderSetup()}
  if(t.id==='gT1'||t.id==='gT2'){G[t.id==='gT1'?'t1':'t2']=Math.max(2,Math.min(30,+t.value||6));save()}
 });
 document.addEventListener('input',e=>{
  const t=e.target;
- if(t.dataset.kfw!==undefined){kSend({c:'fw',t:+t.dataset.kfw,w:Math.round(+t.value||0)});return}
+ if(t.dataset.kfw!==undefined){const mx=+t.max||0;let w=Math.round(+t.value||0);const m=$('#kErr');if(w>mx){w=mx;t.value=String(mx);if(m)m.textContent=`That’s over their score — capped at $${mx}.`}else if(m)m.textContent='';kSend({c:'fw',t:+t.dataset.kfw,w:Math.max(0,w)});return}
  if(t.dataset.fw!==undefined&&cur&&cur.final){const i=+t.dataset.fw;cur.w[i]=Math.max(0,Math.min(P[i].score,Math.round(+t.value||0)));return}
  if(t.id==='gTitle'){G.title=t.value;renderTitle()}
  else if(t.dataset.pn!==undefined){P[+t.dataset.pn].name=t.value;bcast()}
