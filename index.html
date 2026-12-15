@@ -144,7 +144,7 @@ header nav button.on{background:var(--gold);color:#16130a;border-color:var(--gol
       <div class="row" style="margin-top:10px">
         <label><input id="gRead" type="checkbox" style="min-height:0;width:22px;height:22px"> Read clues aloud on the game screen</label>
         <label><input id="gAuto" type="checkbox" style="min-height:0;width:22px;height:22px"> Open buzzers when the reading ends</label>
-        <label>Voice <select id="gVoice"><option value="browser">Automatic (Aaron if installed)</option></select></label>
+        <label>Voice <select id="gVoice"><option value="browser">Automatic (best installed voice)</option></select></label>
         <label>Speed <select id="gRate"><option value="0.9">Slower</option><option value="1">Normal</option><option value="1.1">Faster</option><option value="1.2">Fastest</option></select></label>
       </div>
     </div>
@@ -695,8 +695,8 @@ async function say(text){
  }catch(e){const c=e&&e.code;if(c==='not-allowed'){sayNote(true);return done('blocked')}return done('')}
 }
 function enVoices(){try{return (window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^en/i.test(v.lang))}catch(e){return []}}
-function pickVoice(){const L=enVoices();if(!L.length)return null;if(G.voice.startsWith('sys:')){const n=G.voice.slice(4),v=L.find(x=>x.name===n);if(v)return v}return L.find(x=>/^Aaron\b.*(Enhanced|Premium)/i.test(x.name))||L.find(x=>/^Aaron\b/i.test(x.name))||null}
-function fillVoices(){const sel=document.getElementById('gVoice');if(!sel)return;const L=enVoices(),seen=new Set();sel.innerHTML='<option value="browser">Automatic (Aaron if installed)</option>'+L.filter(v=>!seen.has(v.name)&&seen.add(v.name)).map(v=>`<option value="sys:${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');if(G.voice.startsWith('sys:')&&!L.some(v=>'sys:'+v.name===G.voice))sel.insertAdjacentHTML('beforeend',`<option value="${esc(G.voice)}">${esc(G.voice.slice(4))} (not on this device)</option>`);sel.value=G.voice}
+function pickVoice(){const L=enVoices();if(!L.length)return null;if(G.voice.startsWith('sys:')){const n=G.voice.slice(4),v=L.find(x=>x.name===n);if(v)return v}const us=L.filter(x=>/^en.US/i.test(x.lang));return L.find(x=>/^Aaron\b.*(Enhanced|Premium)/i.test(x.name))||us.find(x=>/Premium/i.test(x.name))||L.find(x=>/Premium/i.test(x.name))||us.find(x=>/Enhanced/i.test(x.name))||L.find(x=>/^Aaron\b/i.test(x.name))||null}
+function fillVoices(){const sel=document.getElementById('gVoice');if(!sel)return;const L=enVoices(),seen=new Set();sel.innerHTML='<option value="browser">Automatic (best installed voice)</option>'+L.filter(v=>!seen.has(v.name)&&seen.add(v.name)).map(v=>`<option value="sys:${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');if(G.voice.startsWith('sys:')&&!L.some(v=>'sys:'+v.name===G.voice))sel.insertAdjacentHTML('beforeend',`<option value="${esc(G.voice)}">${esc(G.voice.slice(4))} (not on this device)</option>`);sel.value=G.voice}
 try{window.speechSynthesis&&speechSynthesis.addEventListener('voiceschanged',fillVoices)}catch(e){}
 function sayStop(){sayTok++;if(sayState==='reading')sayState='';ttsP.then(t=>{if(t&&t.active&&t.active())t.stop().catch(()=>{})});try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function readClue(){if(!cur||cur.final)return;const k=cur.k,Q=G.rounds[cur.r].cats[cur.c].clues[cur.i];say(Q.c).then(ok=>{if(ok&&G.autoOpen&&cur&&!cur.final&&cur.k===k&&cur.phase==='read')openBuzz()})}
