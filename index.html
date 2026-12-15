@@ -1106,7 +1106,7 @@ const BLOB={"v":1,"it":310000,"salt":"Aa5QmrcTHsPg5HD5jmYkpg==","iv":"D2suE813RE
 const K='trivia-showdown-v1-gate';
 window.__setTi=t=>{t=String(t||'').trim().slice(0,60);if(!t)return;try{localStorage.setItem('trivia-showdown-v1-ti',t)}catch(e){}const w=t.split(' '),l=w.length>1?w.pop():'',e=x=>x.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),h=e(w.join(' '))+(l?' <span>'+e(l)+'</span>':'');document.querySelectorAll('#gate h1,#phone>h1').forEach(x=>{x.innerHTML=h})};
 try{const ti0=localStorage.getItem('trivia-showdown-v1-ti');if(ti0)window.__setTi(ti0)}catch(e){}
-try{const th0=localStorage.getItem('trivia-showdown-v1-th');if(th0!=='classic')document.body.classList.add('th-steam','th-clean')}catch(e){}
+try{const th0=localStorage.getItem('trivia-showdown-v1-th');if(th0==='steam'||th0==='clean')document.body.classList.add('th-steam','th-clean')}catch(e){}
 const norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const gm=t=>{document.getElementById('gm').textContent=t};
