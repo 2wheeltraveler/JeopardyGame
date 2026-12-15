@@ -142,15 +142,15 @@ body.th-clean header::after{display:none}
 body.th-clean header h1{font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.01em;color:#f3e2bd;text-shadow:none}
 body.th-clean header h1 span{background:none;-webkit-text-fill-color:#e0ad55;color:#e0ad55}
 body.th-clean #play{padding-top:10px}
-body.th-clean #board{border:clamp(8px,.9vw,14px) solid transparent;border-radius:28px;background:radial-gradient(ellipse at 50% 20%,#24180e,#120b06 80%) padding-box,linear-gradient(150deg,#f6d68e,#b07c34 30%,#6b4520 50%,#d6a24c 72%,#7a5128) border-box;box-shadow:inset 0 0 0 3px #1a1007,0 0 0 3px #e0ad55,0 12px 0 #3a240f,0 24px 50px rgba(0,0,0,.6);gap:clamp(8px,1vw,14px);padding:clamp(10px,1.2vw,18px)}
-body.th-clean .cat,body.th-clean .cell{border-radius:16px}
+body.th-clean #board{background:#3a240f;border:2px solid #b07c34;border-radius:8px;box-shadow:0 18px 40px rgba(0,0,0,.55);gap:clamp(4px,.45vw,7px);padding:clamp(4px,.45vw,7px)}
+body.th-clean .cat,body.th-clean .cell{border-radius:3px}
 body.th-clean .cat::after,body.th-clean .cell::after{display:none}
-body.th-clean .cat{border:4px solid transparent;background:radial-gradient(circle at 40% 30%,#9a2a2a,#4a0e10 80%) padding-box,linear-gradient(150deg,#f6d68e,#b07c34 30%,#6b4520 50%,#d6a24c 72%,#7a5128) border-box;box-shadow:inset 0 0 0 2px #1a1007,0 4px 0 #0a0603;border-radius:16px;color:#fbe9c6;font:700 clamp(11px,1.35vw,21px)/1.15 Cinzel,Georgia,serif;letter-spacing:.06em;text-shadow:none}
-body.th-clean .cell{border:4px solid transparent;background:radial-gradient(ellipse at 50% 30%,#1d4a36,#0d261b 75%) padding-box,linear-gradient(150deg,#f6d68e,#b07c34 30%,#6b4520 50%,#d6a24c 72%,#7a5128) border-box;box-shadow:inset 0 0 0 2px #1a1007,0 5px 0 #0a0603;color:#e9b862;font:700 clamp(18px,3.4vw,54px)/1 Cinzel,Georgia,serif;text-shadow:none;transition:background .15s,transform .15s}
-body.th-clean .cell:not(:disabled):hover{filter:none;transform:translateY(-2px);background:radial-gradient(ellipse at 50% 30%,#26603f,#113223 75%) padding-box,linear-gradient(150deg,#f6d68e,#b07c34 30%,#6b4520 50%,#d6a24c 72%,#7a5128) border-box}
-body.th-clean .cell:disabled{border:4px solid rgba(176,124,52,.18);background:rgba(0,0,0,.25);box-shadow:none}
-body.th-clean .pod{background:radial-gradient(circle at 40% 30%,#2a2016,#17100a 75%) padding-box,linear-gradient(150deg,#f6d68e,#b07c34 30%,#6b4520 50%,#d6a24c 72%,#7a5128) border-box;border:4px solid transparent;border-radius:999px;box-shadow:0 4px 0 #0a0603;padding:8px 18px 10px}
-body.th-clean .pod.ctrl{border-color:#f0c25f;box-shadow:0 0 0 3px rgba(240,194,95,.25),0 4px 0 #0a0603}
+body.th-clean .cat{border:0;background:linear-gradient(#7a1c1c,#4a0e10);box-shadow:inset 0 0 0 1px #8a5a24;color:#f8e7c4;font:700 clamp(11px,1.35vw,21px)/1.15 Cinzel,Georgia,serif;letter-spacing:.06em;text-shadow:none}
+body.th-clean .cell{border:0;background:radial-gradient(ellipse at 50% 30%,#1d4a36,#0d261b 75%);box-shadow:inset 0 0 0 1px #8a5a24;color:#e9b862;font:700 clamp(18px,3.4vw,54px)/1 Cinzel,Georgia,serif;text-shadow:none;transition:background .15s}
+body.th-clean .cell:not(:disabled):hover{filter:none;transform:none;background:radial-gradient(ellipse at 50% 30%,#26603f,#113223 75%)}
+body.th-clean .cell:disabled{border:0;background:#1a1108;box-shadow:inset 0 0 0 1px rgba(138,90,36,.35)}
+body.th-clean .pod{background:radial-gradient(ellipse at 50% 30%,#1d4a36,#0d261b 75%);border:2px solid #b07c34;border-radius:8px;box-shadow:none;padding:8px 18px 10px}
+body.th-clean .pod.ctrl{border-color:#f0c25f;box-shadow:0 0 0 2px rgba(240,194,95,.3)}
 body.th-clean .pod .pn{font:600 14px/1.2 Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#c9b48c}
 body.th-clean .pod .ps{font-family:Cinzel,Georgia,serif;color:#f0c25f}
 body.th-clean #ov{border:0;box-shadow:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23c8964a' stroke-width='4' opacity='.045'%3E%3Ccircle cx='50' cy='50' r='26'/%3E%3Ccircle cx='50' cy='50' r='9'/%3E%3Cpath d='M50 12v12M50 76v12M12 50h12M76 50h12M23 23l8 8M69 69l8 8M23 77l8-8M69 31l8-8'/%3E%3C/g%3E%3C/svg%3E") 0 0/220px 220px,radial-gradient(ellipse at 50% 0,#3a2414,#140d08 70%) #140d08}
