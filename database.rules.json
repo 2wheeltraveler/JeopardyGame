@@ -1,0 +1,15 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": true,
+        ".write": true,
+        "ev": { ".indexOn": ["ts"] }
+      }
+    },
+    "live": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}
