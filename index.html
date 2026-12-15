@@ -744,6 +744,7 @@ function closeOv(){const wasClue=cur&&!cur.final&&S.used[cur.k];stopTimer();sayS
  renderBoard();renderScores();save()}
 
 /* ---------- final ---------- */
+const usd=n=>(n<0?'−$':'$')+Math.abs(+n||0);
 function startFinal(){sayStop();const el=P.map((p,i)=>i).filter(i=>P[i].score>0);cur={final:true,phase:'wager',w:{},wl:{},ans:{},rev:{},res:{},cap:{},fid:Math.random().toString(36).slice(2,8),end:0,grace:0,showR:false,el};bzClosed();pickCaps();$('#ov').hidden=false;stopTimer();drawFinal();bcast()}
 function pickCaps(){if(!cur||!cur.final)return;computeAdmit();cur.el.forEach(t=>{const c=cur.cap[t];if(c&&phones[c]&&admitted.has(c)&&phones[c].team===t)return;const L=Object.entries(phones).filter(([k,v])=>v.team===t&&admitted.has(k)).sort((a,b)=>a[1].since-b[1].since);cur.cap[t]=L.length?L[0][0]:''})}
 function finalPeers(ch){
@@ -765,10 +766,10 @@ function drawFinal(){
   h+=`<div class="oc">${esc(F.clue||'(no Final clue entered)')}</div><div class="os">Captains write their response on their phone — 30 seconds. When time runs out, whatever is typed gets locked in.</div><div class="opl">${el.map(i=>`<span style="padding:6px 12px;border-radius:8px;background:rgba(0,0,0,.25)">${esc(P[i].name)}: ${cur.cap[i]?(cur.ans[i]!==undefined?'locked in':'writing…'):'answers out loud'}</span>`).join('')}</div><div class="oct"><button data-f="judge">Reveal answers</button></div>`;
  }else if(cur.phase==='judge'){
   const ord=el.slice().sort((a,b)=>P[a].score-P[b].score);
-  h+=`<div class="oc" style="font-size:clamp(18px,2.4vw,32px)">${esc(F.clue)}</div>${cur.showR?`<div class="or">${esc(F.resp)}</div>`:''}<div class="fg">${ord.map(i=>{const r=cur.res[i],rv=cur.rev[i],a=cur.ans[i];return `<div class="fp"><b>${esc(P[i].name)}</b>${!rv?`<button data-frev="${i}">Reveal answer</button>`:`<span class="fa">${cur.cap[i]?(a!==undefined&&a.trim()?esc(a):'(no answer)'):'(answered out loud)'}</span><span>Wagered $${cur.w[i]||0}</span>${r===undefined?`<div class="row"><button class="bOk" data-fj="${i}" data-ok="1">Correct</button><button class="bNo" data-fj="${i}" data-ok="0">Wrong</button></div>`:`<span class="res">${r?'+':'−'}$${cur.w[i]||0} → $${P[i].score}</span>`}`}</div>`}).join('')}</div><div class="oct">${cur.showR?'':'<button class="ghost" data-f="resp">Show correct response</button>'}<button data-f="end">Final standings</button></div>`;
+  h+=`<div class="oc" style="font-size:clamp(18px,2.4vw,32px)">${esc(F.clue)}</div>${cur.showR?`<div class="or">${esc(F.resp)}</div>`:''}<div class="fg">${ord.map(i=>{const r=cur.res[i],rv=cur.rev[i],a=cur.ans[i];return `<div class="fp"><b>${esc(P[i].name)}</b>${!rv?`<button data-frev="${i}">Reveal answer</button>`:`<span class="fa">${cur.cap[i]?(a!==undefined&&a.trim()?esc(a):'(no answer)'):'(answered out loud)'}</span><span>Wagered $${cur.w[i]||0}</span>${r===undefined?`<div class="row"><button class="bOk" data-fj="${i}" data-ok="1">Correct</button><button class="bNo" data-fj="${i}" data-ok="0">Wrong</button></div>`:`<span class="res">${r?'+':'−'}$${cur.w[i]||0} → ${usd(P[i].score)}</span>`}`}</div>`}).join('')}</div><div class="oct">${cur.showR?'':'<button class="ghost" data-f="resp">Show correct response</button>'}<button data-f="end">Final standings</button></div>`;
  }else{
   const ord=P.map((p,i)=>i).sort((a,b)=>P[b].score-P[a].score),top=P[ord[0]].score;
-  h+=`<div class="dd" style="font-size:clamp(36px,7vw,96px)">${esc(P.filter(p=>p.score===top).map(p=>p.name).join(' & '))} ${P.filter(p=>p.score===top).length>1?'tie':'wins'}</div><div class="fg">${ord.map(i=>`<div class="fp${P[i].score===top?' win':''}"><b>${esc(P[i].name)}</b><span class="res">$${P[i].score}</span></div>`).join('')}</div><div class="oct"><button data-a="close">Close</button></div>`;
+  h+=`<div class="dd" style="font-size:clamp(36px,7vw,96px)">${esc(P.filter(p=>p.score===top).map(p=>p.name).join(' & '))} ${P.filter(p=>p.score===top).length>1?'tie':'wins'}</div><div class="fg">${ord.map(i=>`<div class="fp${P[i].score===top?' win':''}"><b>${esc(P[i].name)}</b><span class="res">${usd(P[i].score)}</span></div>`).join('')}</div><div class="oct"><button data-a="close">Close</button></div>`;
  }
  $('#ovIn').innerHTML=h;kSoon();
 }
@@ -863,7 +864,7 @@ document.addEventListener('click',e=>{
  if(f==='resp'){cur.showR=true;snd('right');return drawFinal()}
  if(t.dataset.frev){cur.rev[+t.dataset.frev]=1;snd('early');return drawFinal()}
  if(f==='end'){cur.phase='end';snd('dd');drawFinal();return bcast()}
- if(t.dataset.fj){const i=+t.dataset.fj,ok=t.dataset.ok==='1';hist();cur.res[i]=ok;P[i].score+=(ok?1:-1)*(cur.w[i]||0);snd(ok?'right':'wrong');save();renderScores();return drawFinal()}
+ if(t.dataset.fj){const i=+t.dataset.fj,ok=t.dataset.ok==='1';hist();cur.res[i]=ok;P[i].score+=(ok?1:-1)*(cur.w[i]||0);snd(ok?'right':'wrong');save();renderScores();drawFinal();if(cur.el.every(t=>cur.res[t]!==undefined)){const fid=cur.fid;clearTimeout(window.__finT);window.__finT=setTimeout(()=>{if(cur&&cur.final&&cur.fid===fid&&cur.phase==='judge'&&cur.el.every(t=>cur.res[t]!==undefined)){cur.phase='end';snd('dd');drawFinal();bcast()}},4000)}return}
  if(t.dataset.rm){P.splice(+t.dataset.rm,1);S.control=-1;save();return renderSetup()}
  if(t.id==='addP'){if(P.length>=8)return;const used=new Set(P.map(p=>nk(p.key)));let k='1';for(const c of '123456789qwertyuiop')if(!used.has(c)){k=c;break}P.push({name:'Team '+(P.length+1),key:k,score:0});save();return renderSetup()}
  if(t.dataset.tab){tab=t.dataset.tab;return renderSetup()}
