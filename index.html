@@ -63,6 +63,7 @@ header nav button.on{background:var(--gold);color:#16130a;border-color:var(--gol
   <h1 id="ttl">Trivia <span>showdown</span></h1>
   <nav>
     <button class="ghost" id="bPh">Phone buzzers</button>
+    <button class="ghost" id="bLock" title="Lock this screen and go back to the PIN screen">Lock</button>
     <button class="fsb" id="bFs" aria-label="Enter full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="fsIco" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </nav>
 </header>
@@ -975,6 +976,7 @@ $g('kf').addEventListener('submit',async e=>{e.preventDefault();if(kbusy)return;
  kbusy=false});
 function keyBoot(r){if(window.__booted)return;window.__KROOM=r;window.__KEYMODE=true;if(!window.__S)window.__S={title:'Trivia showdown'};$g('gate').hidden=true;document.body.classList.remove('locked');window.__booted=true;window.__boot()}
 let saved=null,lkr=null,sEp=null,kEp=null;try{saved=localStorage.getItem(K);sEp=localStorage.getItem(K+'-ep');lkr=localStorage.getItem('trivia-showdown-v1-kroom');kEp=localStorage.getItem('trivia-showdown-v1-kroom-ep')}catch(e){}
+if(/[?&#](lock|reset)\b/i.test(location.search+location.hash)){saved=null;lkr=null;try{localStorage.removeItem(K);localStorage.removeItem('trivia-showdown-v1-kroom')}catch(e){}window.__noAuto=1;try{history.replaceState(null,'',location.pathname)}catch(e){}}
 const epP=(async()=>{try{if(!(window.claude&&window.claude.use))return null;const db=await window.claude.use('db');if(!db)return null;const sn=await Promise.race([db.doc('live/epoch').get(),new Promise(r=>setTimeout(()=>r('t'),6000))]);if(sn==='t'||!sn)return null;const d=sn.exists?sn.data():null;return String(d&&d.e||'0')}catch(e){return null}})();
 window.__epP=epP;epP.then(ep=>{if(ep!==null&&!window.__ep)window.__ep=ep});
 const forget=()=>{try{localStorage.removeItem(K);localStorage.removeItem('trivia-showdown-v1-kroom')}catch(e){}};
@@ -983,7 +985,7 @@ const acctP=(async()=>{try{if(!(window.claude&&window.claude.use))return null;co
 window.__acctP=acctP;
 if(saved&&!PHN){gm('Unlocking…');epP.then(ep=>{if(ep===null||sEp!==ep){forget();gm(ep===null?'Enter the PIN to unlock.':'Enter the PIN again — the game was reset.');try{document.getElementById('gp').focus()}catch(e){}return}tryPin(saved,true).then(ok=>{if(!ok){forget();gm('')}})})}
 else{if(!PHN)document.getElementById('gp').focus();
- acctP.then(a=>{if(window.__booted||!a||!PHN)return;if(typeof a.kroom==='string'&&/^k-[a-z0-9]{8,40}$/.test(a.kroom))return epP.then(ep=>{if(window.__booted)return;if(ep!==null&&a.kep===ep)keyBoot(a.kroom);else if(typeof a.room==='string'&&/^g-c-[a-z]{4}$/.test(a.room))joinRoom(a.room)});if(typeof a.room==='string'&&/^g-c-[a-z]{4}$/.test(a.room))joinRoom(a.room)})}
+ acctP.then(a=>{if(window.__booted||!a||!PHN||window.__noAuto)return;if(typeof a.kroom==='string'&&/^k-[a-z0-9]{8,40}$/.test(a.kroom))return epP.then(ep=>{if(window.__booted)return;if(ep!==null&&a.kep===ep)keyBoot(a.kroom);else if(typeof a.room==='string'&&/^g-c-[a-z]{4}$/.test(a.room))joinRoom(a.room)});if(typeof a.room==='string'&&/^g-c-[a-z]{4}$/.test(a.room))joinRoom(a.room)})}
 }
 </script>
 </body>
