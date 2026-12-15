@@ -829,10 +829,10 @@ function drawOv(){
  $('#ovIn').innerHTML=h;kSoon();
  const f=$('#ddw');if(f)f.focus();
 }
-function openBuzz(){sayStop();cur.phase='open';bzOpen([...cur.locked]);drawOv();runTimer(G.t1,()=>{snd('out');reveal()})}
+function openBuzz(steal){sayStop();cur.phase='open';bzOpen([...cur.locked]);drawOv();runTimer(steal?Math.max(G.t1,G.t2):G.t1,()=>{snd('out');reveal()})}
 function buzz(i,name,t){if(!cur||(cur.phase!=='open'&&cur.phase!=='read')||cur.locked.has(i))return;stopTimer();sayStop();cur.who=i;cur.phase='buzzed';bzWon(i,name,t);snd('buzz');flash(i);drawOv();runTimer(G.t2,()=>snd('out'))}
 function reveal(){stopTimer();sayStop();cur.phase='done';bzClosed();S.used[cur.k]=1;save();drawOv()}
-function judge(ok){hist();const p=P[cur.who];if(ok){p.score+=cur.val;S.control=cur.who;snd('right');reveal()}else{p.score-=cur.val;snd('wrong');cur.locked.add(cur.who);if(cur.dd||cur.locked.size>=P.length)reveal();else openBuzz()}renderScores();save()}
+function judge(ok){hist();const p=P[cur.who];if(ok){p.score+=cur.val;S.control=cur.who;snd('right');reveal()}else{p.score-=cur.val;snd('wrong');cur.locked.add(cur.who);if(cur.dd||cur.locked.size>=P.length)reveal();else openBuzz(true)}renderScores();save()}
 function leftIn(r){return G.rounds[r].cats.reduce((n,c,ci)=>n+c.clues.filter((q,i)=>q.c.trim()&&!S.used[`${r}-${ci}-${i}`]).length,0)}
 function closeOv(){const wasClue=cur&&!cur.final&&S.used[cur.k];stopTimer();sayStop();sayNote(false);$('#ov').hidden=true;cur=null;bzClosed();
  if(wasClue&&!leftIn(S.round)){if(S.round<nR()-1){S.round++;snd('dd')}else{renderBoard();renderScores();save();setTimeout(startFinal,700);return}}
