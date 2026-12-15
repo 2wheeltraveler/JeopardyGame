@@ -134,6 +134,32 @@ body.th-steam #bigB.s-wait{background:radial-gradient(circle at 40% 35%,#3e4d44,
 body.th-steam #bigB.s-open{background:radial-gradient(circle at 40% 35%,#58c26f,#1f6b33);color:#08210f}
 body.th-steam #bigB.s-lock{background:radial-gradient(circle at 40% 35%,#9a2a2a,#4a0e10);color:#ffd2c0}
 </style>
+
+<style>
+/* ---------- theme: Steampunk Christmas, clean (built on th-steam, modelled on the phone buzzer) ---------- */
+body.th-clean header{background:transparent;border-bottom:1px solid rgba(176,124,52,.35);box-shadow:none}
+body.th-clean header::after{display:none}
+body.th-clean header h1{font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.01em;color:#f3e2bd;text-shadow:none}
+body.th-clean header h1 span{background:none;-webkit-text-fill-color:#e0ad55;color:#e0ad55}
+body.th-clean #play{padding-top:10px}
+body.th-clean #board{background:transparent;border:0;box-shadow:none;gap:clamp(8px,1vw,14px);padding:clamp(4px,.6vw,10px)}
+body.th-clean .cat,body.th-clean .cell{border-radius:16px}
+body.th-clean .cat::after,body.th-clean .cell::after{display:none}
+body.th-clean .cat{background:transparent;box-shadow:none;border-bottom:2px solid #b07c34;border-radius:0;color:#f3e2bd;font:700 clamp(11px,1.35vw,21px)/1.15 Cinzel,Georgia,serif;letter-spacing:.06em;text-shadow:none}
+body.th-clean .cell{background:radial-gradient(circle at 40% 30%,#2a2016,#17100a 75%);box-shadow:inset 0 0 0 2px #b07c34,inset 0 0 0 5px #120b06,0 6px 0 #0a0603;color:#e9b862;font:700 clamp(18px,3.4vw,54px)/1 Cinzel,Georgia,serif;text-shadow:none;transition:background .15s,transform .15s}
+body.th-clean .cell:not(:disabled):hover{filter:none;transform:translateY(-2px);background:radial-gradient(circle at 40% 30%,#3a2a18,#1d140c 75%)}
+body.th-clean .cell:disabled{background:transparent;box-shadow:inset 0 0 0 1px rgba(176,124,52,.25)}
+body.th-clean .pod{background:radial-gradient(circle at 40% 30%,#2a2016,#17100a 75%);border:2px solid #b07c34;border-radius:999px;box-shadow:0 4px 0 #0a0603;padding:8px 18px 10px}
+body.th-clean .pod.ctrl{border-color:#f0c25f;box-shadow:0 0 0 3px rgba(240,194,95,.25),0 4px 0 #0a0603}
+body.th-clean .pod .pn{font:600 14px/1.2 Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#c9b48c}
+body.th-clean .pod .ps{font-family:Cinzel,Georgia,serif;color:#f0c25f}
+body.th-clean #ov{border:0;box-shadow:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23c8964a' stroke-width='4' opacity='.045'%3E%3Ccircle cx='50' cy='50' r='26'/%3E%3Ccircle cx='50' cy='50' r='9'/%3E%3Cpath d='M50 12v12M50 76v12M12 50h12M76 50h12M23 23l8 8M69 69l8 8M23 77l8-8M69 31l8-8'/%3E%3C/g%3E%3C/svg%3E") 0 0/220px 220px,radial-gradient(ellipse at 50% 0,#3a2414,#140d08 70%) #140d08}
+body.th-steam{min-height:100vh}
+body.th-clean .oc{font:700 clamp(24px,3.6vw,56px)/1.3 Cinzel,Georgia,serif;text-transform:none;letter-spacing:.01em;color:#f8ecd2;text-shadow:none}
+body.th-clean .om{font:600 clamp(14px,1.4vw,20px) Oswald,sans-serif;letter-spacing:.12em}
+body.th-clean .dd{filter:none}
+body.th-clean .fp{border-radius:18px;border:2px solid #b07c34;background:radial-gradient(circle at 40% 30%,#2a2016,#17100a 75%)}
+</style>
 <main id="play">
   <div id="rbar"></div>
   <div id="board" role="grid" aria-label="Game board"></div>
@@ -192,7 +218,7 @@ body.th-steam #bigB.s-lock{background:radial-gradient(circle at 40% 35%,#9a2a2a,
         <label>Answer time <input id="gT2" type="number" min="2" max="30" style="width:5em"> s</label>
         <label><input id="gSnd" type="checkbox" style="min-height:0;width:22px;height:22px"> Sound effects</label>
         <label><input id="gDbl" type="checkbox" style="min-height:0;width:22px;height:22px"> Second round at double values</label>
-        <label>Theme <select id="gTheme"><option value="classic">Classic blue</option><option value="steam">Steampunk Christmas</option></select></label>
+        <label>Theme <select id="gTheme"><option value="classic">Classic blue</option><option value="steam">Steampunk Christmas</option><option value="clean">Steampunk Christmas, clean</option></select></label>
         <label>Daily Double max bet <select id="gDDR"><option value="show">TV show rules: their score or the top board value</option><option value="score">Only what the team has</option></select></label>
       </div>
       <div class="row" style="margin-top:10px">
@@ -380,7 +406,7 @@ const BASE=[200,400,600,800,1000];
 const KEY='trivia-showdown-v1';
 const SAMPLE=window.__S;
 
-function norm(g){g=g&&typeof g==='object'?g:{};g.rounds=Array.isArray(g.rounds)?g.rounds:[];for(let r=0;r<2;r++){const R=g.rounds[r]=g.rounds[r]||{cats:[]};R.cats=(Array.isArray(R.cats)?R.cats:[]).slice(0,6);while(R.cats.length<6)R.cats.push({name:'',clues:[]});R.cats.forEach(c=>{c.name=String(c.name||'');c.clues=(Array.isArray(c.clues)?c.clues:[]).slice(0,5).map(q=>({c:String(q&&q.c||''),r:String(q&&q.r||'')}));while(c.clues.length<5)c.clues.push({c:'',r:''})})}g.final=Object.assign({cat:'',clue:'',resp:''},g.final||{});g.title=String(g.title||'Trivia showdown');g.t1=+g.t1||6;g.t2=+g.t2||15;if(!g.tv2){g.t2=15;g.tv2=1}g.sound=g.sound!==false;g.double=!!g.double;g.readAloud=g.readAloud!==false;g.autoOpen=g.autoOpen!==false;g.voice=typeof g.voice==='string'&&/^sys:.{1,100}$/.test(g.voice)?g.voice:'browser';g.ddRule=g.ddRule==='score'?'score':'show';g.theme=g.theme==='steam'?'steam':'classic';g.rate=[0.9,1,1.1,1.2].includes(+g.rate)?+g.rate:1;return g}
+function norm(g){g=g&&typeof g==='object'?g:{};g.rounds=Array.isArray(g.rounds)?g.rounds:[];for(let r=0;r<2;r++){const R=g.rounds[r]=g.rounds[r]||{cats:[]};R.cats=(Array.isArray(R.cats)?R.cats:[]).slice(0,6);while(R.cats.length<6)R.cats.push({name:'',clues:[]});R.cats.forEach(c=>{c.name=String(c.name||'');c.clues=(Array.isArray(c.clues)?c.clues:[]).slice(0,5).map(q=>({c:String(q&&q.c||''),r:String(q&&q.r||'')}));while(c.clues.length<5)c.clues.push({c:'',r:''})})}g.final=Object.assign({cat:'',clue:'',resp:''},g.final||{});g.title=String(g.title||'Trivia showdown');g.t1=+g.t1||6;g.t2=+g.t2||15;if(!g.tv2){g.t2=15;g.tv2=1}g.sound=g.sound!==false;g.double=!!g.double;g.readAloud=g.readAloud!==false;g.autoOpen=g.autoOpen!==false;g.voice=typeof g.voice==='string'&&/^sys:.{1,100}$/.test(g.voice)?g.voice:'browser';g.ddRule=g.ddRule==='score'?'score':'show';g.theme=['steam','clean'].includes(g.theme)?g.theme:'classic';g.rate=[0.9,1,1.1,1.2].includes(+g.rate)?+g.rate:1;return g}
 const fresh=()=>({round:0,used:{},dd:{},control:-1});
 let G,P,S,H=[],cur=null,tm=0,view='play',tab='r0',capture=-1,sampleFn=null;
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.G&&Array.isArray(d.P)&&d.S){G=d.G;P=d.P;S=d.S}}catch(e){}
@@ -714,7 +740,7 @@ async function phoneLeave(msg){const o=room;room=null;PH.joined=false;phConn=fal
 
 /* ---------- board ---------- */
 function renderTitle(){const t=G.title.trim().split(' ');const last=t.length>1?t.pop():'';$('#ttl').innerHTML=esc(t.join(' '))+(last?' <span>'+esc(last)+'</span>':'');document.title=G.title}
-function applyTheme(th){document.body.classList.toggle('th-steam',th==='steam')}
+function applyTheme(th){document.body.classList.toggle('th-steam',th==='steam'||th==='clean');document.body.classList.toggle('th-clean',th==='clean')}
 function renderBoard(){kSoon();if(!window.__KEYMODE)applyTheme(G.theme);
  if(S.round>=nR())S.round=0;
  const r=S.round,R=G.rounds[r],v=vals(r),b=$('#board');
@@ -950,7 +976,7 @@ document.addEventListener('change',e=>{
  if(t.id==='gRate'){G.rate=+t.value;save()}
  if(t.id==='pbAuto'){autoR=t.checked;ls('auto',autoR?'1':'0')}
  if(t.id==='kddp'){kDdTip();kDdSay('');return}
- if(t.id==='gTheme'){G.theme=t.value==='steam'?'steam':'classic';applyTheme(G.theme);save()}
+ if(t.id==='gTheme'){G.theme=['steam','clean'].includes(t.value)?t.value:'classic';applyTheme(G.theme);save()}
  if(t.id==='gDDR'){G.ddRule=t.value==='score'?'score':'show';save()}
  if(t.id==='gDbl'){G.double=t.checked;save();renderSetup()}
  if(t.id==='gT1'||t.id==='gT2'){G[t.id==='gT1'?'t1':'t2']=Math.max(2,Math.min(30,+t.value||6));save()}
