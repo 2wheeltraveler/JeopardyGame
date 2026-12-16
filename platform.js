@@ -32,8 +32,11 @@
   }
 
   var rooms = {};
+  var UP = { hi: 1, bz: 1, fx: 1 };
   function makeRoom(name) {
     var base = fdb.ref('rooms/' + name), peersRef = base.child('peers'), evRef = base.child('ev'), myRef = peersRef.child(me);
+    // Phone-to-host chatter (hi, bz, fx) goes to its own list so phones never download each other's messages.
+    var upRef = fdb.ref('rooms/' + name + '-up/ev'), upQ = null, peersOn = false;
     var pres = {}, peersMap = {}, snap = Object.freeze([]), peerCbs = new Set(), topicCbs = {}, left = false;
     var mk = function (id, v) {
       return Object.freeze({ peer: id, by: null, isMe: id === me, sameTab: id === me, kind: 'viewer', guest: false,
@@ -60,7 +63,8 @@
       var ch = { peers: snap, joined: Object.freeze(joined), left: Object.freeze(gone), updated: Object.freeze(updated) };
       peerCbs.forEach(function (f) { try { f(ch); } catch (e) { console.error(e); } });
     };
-    peersRef.on('value', onVal);
+    // Subscribe to the full player list only when this device asks for it (the host does; phones don't).
+    var watchPeers = function () { if (!peersOn && !left) { peersOn = true; peersRef.on('value', onVal); } };
 
     var evQ = null, onEv = function (s) {
       var v = s.val() || {}, fns = topicCbs[v.t];
@@ -70,35 +74,42 @@
       fns.forEach(function (f) { try { f(msg); } catch (e) { console.error(e); } });
     };
     // Only hear moments sent from now on (server time).
-    fdb.ref('.info/serverTimeOffset').once('value').then(function (s) {
+    var startP = fdb.ref('.info/serverTimeOffset').once('value').then(function (s) { return Date.now() + (+s.val() || 0) - 500; });
+    startP.then(function (start) {
       if (left) return;
-      var start = Date.now() + (+s.val() || 0) - 500;
       evQ = evRef.orderByChild('ts').startAt(start);
       evQ.on('child_added', onEv);
     });
+    var watchUp = function () {
+      if (upQ) return;
+      upQ = true;
+      startP.then(function (start) { if (left) return; upQ = upRef.orderByChild('ts').startAt(start); upQ.on('child_added', onEv); });
+    };
     // Tidy: drop moments older than an hour.
-    setTimeout(function () {
-      evRef.orderByChild('ts').endAt(Date.now() + offset - 3600000).limitToFirst(300).once('value').then(function (s) {
+    var tidy = function (ref) {
+      ref.orderByChild('ts').endAt(Date.now() + offset - 3600000).limitToFirst(300).once('value').then(function (s) {
         var u = {}; s.forEach(function (c) { u[c.key] = null; });
-        if (Object.keys(u).length) evRef.update(u).catch(function () {});
+        if (Object.keys(u).length) ref.update(u).catch(function () {});
       }).catch(function () {});
-    }, 8000);
+    };
+    setTimeout(function () { tidy(evRef); tidy(upRef); }, 8000);
 
     var api = {
       name: name,
+      me: me,
       emit: function (t, d) {
         if (left) return Promise.reject({ code: 'invalid_argument', message: 'left' });
-        return evRef.push({ t: t, d: clean(d === undefined ? null : d), f: me, ts: TS() })
+        return (UP[t] ? upRef : evRef).push({ t: t, d: clean(d === undefined ? null : d), f: me, ts: TS() })
           .then(function () {}, function () { throw { code: 'upstream_error', message: 'send failed' }; });
       },
-      on: function (t, f) { (topicCbs[t] = topicCbs[t] || new Set()).add(f); return function () { topicCbs[t].delete(f); }; },
+      on: function (t, f) { if (UP[t]) watchUp(); (topicCbs[t] = topicCbs[t] || new Set()).add(f); return function () { topicCbs[t].delete(f); }; },
       presence: function (patch) {
         Object.keys(patch || {}).forEach(function (k) { if (patch[k] === null) delete pres[k]; else pres[k] = clean(patch[k]); });
         return writePres();
       },
-      peers: function () { return snap; },
+      peers: function () { watchPeers(); return snap; },
       onPeers: function (f) {
-        peerCbs.add(f);
+        peerCbs.add(f); watchPeers();
         setTimeout(function () { if (peerCbs.has(f)) f({ peers: snap, joined: snap, left: [], updated: [] }); }, 0);
         return function () { peerCbs.delete(f); };
       },
@@ -106,7 +117,7 @@
       onConnection: function (f) { connCbs.add(f); setTimeout(function () { f(connected); }, 0); return function () { connCbs.delete(f); }; },
       leave: function () {
         left = true; delete rooms[name];
-        peersRef.off('value', onVal); if (evQ) evQ.off('child_added', onEv); connCbs.delete(reassert);
+        if (peersOn) peersRef.off('value', onVal); if (evQ) evQ.off('child_added', onEv); if (upQ && upQ !== true) upQ.off('child_added', onEv); connCbs.delete(reassert);
         return myRef.onDisconnect().cancel().catch(function () {}).then(function () { return myRef.remove(); }).catch(function () {});
       }
     };
