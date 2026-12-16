@@ -352,6 +352,13 @@ body.th-steam .ai{background:rgba(14,10,7,.75);border:1px solid rgba(176,124,52,
 .fp b{font:700 20px Oswald,sans-serif}
 .fp .row{justify-content:center}
 .fp .res{font:700 22px Oswald,sans-serif}
+/* TV readability: Final round team panels */
+.fg{width:min(100%,1600px);grid-template-columns:repeat(auto-fit,minmax(clamp(200px,15vw,400px),1fr));gap:clamp(12px,1.2vw,24px)}
+.fp{gap:clamp(6px,.8vh,14px);padding:clamp(14px,1.4vw,26px)}
+.fp b{font-size:clamp(22px,2vw,40px);line-height:1.1}
+.fp span{font-size:clamp(16px,1.6vw,30px)}
+.fp .res{font-size:clamp(26px,2.8vw,54px);line-height:1.1}
+.fp .fa{font-size:clamp(20px,2.4vw,40px)}
 .win{color:var(--gold)}
 .fa{font:700 clamp(18px,2.4vw,30px)/1.25 "Libre Baskerville",Georgia,serif;text-transform:uppercase;color:#fff;text-shadow:2px 2px 0 #000;overflow-wrap:anywhere;animation:pop .4s ease-out}
 </style>
@@ -957,7 +964,7 @@ function drawFinal(){
  if(cur.phase==='wager'){
   const wait=el.filter(t=>cur.cap[t]&&!cur.wl[t]).length;
   h+=`<div class="dd" style="font-size:clamp(36px,7vw,96px)">${esc(F.cat||'Final category')}</div>`;
-  h+=el.length?`<div class="fg">${el.map(i=>`<div class="fp"><b>${esc(P[i].name)}</b><span>Score $${P[i].score}</span>${cur.cap[i]?`<span>Wagering on ${esc(capName(i))}’s phone</span><span class="res">${cur.wl[i]?'Wager locked in':'Waiting…'}</span>`:`<input type="number" min="0" max="${P[i].score}" step="100" data-fw="${i}" value="${cur.w[i]??''}" placeholder="Wager" aria-label="${esc(P[i].name)} wager" style="min-height:50px;font-size:20px;border:0;border-radius:8px;padding:6px 12px;text-align:center">`}</div>`).join('')}</div>`:`<div class="os">No team has more than $0, so no one can play the Final round.</div>`;
+  h+=el.length?`<div class="fg">${el.map(i=>`<div class="fp"><b>${esc(P[i].name)}</b><span class="res">${usd(P[i].score)}</span>${cur.cap[i]?`<span>Wagering on ${esc(capName(i))}’s phone</span><span class="res">${cur.wl[i]?'Wager locked in':'Waiting…'}</span>`:`<input type="number" min="0" max="${P[i].score}" step="100" data-fw="${i}" value="${cur.w[i]??''}" placeholder="Wager" aria-label="${esc(P[i].name)} wager" style="min-height:50px;font-size:20px;border:0;border-radius:8px;padding:6px 12px;text-align:center">`}</div>`).join('')}</div>`:`<div class="os">No team has more than $0, so no one can play the Final round.</div>`;
   h+=`<div class="os">Teams above $0 wager up to their score. Each team’s first phone gets the wager and answer box; amounts stay hidden until the reveal.</div><div class="oct">${el.length?`<button data-f="clue">Show the clue${wait?` (${wait} still wagering)`:''}</button>`:''}<button class="ghost" data-a="close">Back to board</button></div>`;
  }else if(cur.phase==='clue'){
   h+=`<div class="oc">${esc(F.clue||'(no Final clue entered)')}</div><div class="os">Captains write their response on their phone — 30 seconds. When time runs out, whatever is typed gets locked in.</div><div class="opl">${el.map(i=>`<span style="padding:6px 12px;border-radius:8px;background:rgba(0,0,0,.25)">${esc(P[i].name)}: ${cur.cap[i]?(cur.ans[i]!==undefined?'locked in':'writing…'):'answers out loud'}</span>`).join('')}</div><div class="oct"><button data-f="judge">Reveal answers</button></div>`;
